@@ -6820,15 +6820,18 @@ window.QUIZ_PART_4 = [
       history.replaceState(null, "", window.location.pathname + window.location.search);
       switchMode("admin");
       if (desc) showAdminMessage(`Lỗi xác thực email: ${desc}`, "error");
+    } else if (!INITIAL_URL_HASH.includes("access_token") && !state.participantName.trim()) {
+      openNameGate(false);
     }
 
     await refreshAdminSession();
 
     if (INITIAL_URL_HASH.includes("access_token") && isCurrentUserAdmin()) {
       history.replaceState(null, "", window.location.pathname + window.location.search);
+      closeNameGate();
       switchMode("admin");
-    } else if (state.mode !== "admin" && !state.participantName.trim()) {
-      openNameGate(false);
+    } else if (isCurrentUserAdmin() && state.mode === "admin") {
+      closeNameGate();
     }
   }
 
