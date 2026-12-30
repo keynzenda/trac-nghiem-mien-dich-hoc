@@ -1825,61 +1825,22 @@ kbd {
               <input class="pin-digit" type="password" inputmode="numeric" maxlength="1" pattern="[0-9]" aria-label="Số thứ 6" />
             </div>
             <p id="adminPinError" class="form-error hidden"></p>
-            <button type="submit" class="btn-primary btn-lg modal-submit">Xác nhận mã OTP</button>
+            <button id="btnAdminPinSubmit" type="submit" class="btn-primary btn-lg modal-submit">Xác nhận mã OTP</button>
           </form>
         </div>
 
-        <!-- Admin Auth Gate -->
-        <div id="adminAuthCard" class="card admin-auth-card hidden">
-          <div class="admin-auth-header">
-            <span class="badge badge-topic">Khu vực quản trị riêng tư</span>
-            <h2>Đăng nhập tài khoản Admin</h2>
-            <p>Chỉ tài khoản chính <strong>keynzenda@gmail.com</strong> mới được phép xem dữ liệu làm bài và chi tiết câu sai của người truy cập.</p>
-          </div>
-
-          <div class="auth-tabs" role="tablist">
-            <button id="tabAuthLogin" type="button" class="auth-tab active">Đăng nhập mật khẩu</button>
-            <button id="tabAuthSignup" type="button" class="auth-tab">Tạo mật khẩu lần đầu</button>
-            <button id="tabAuthOtp" type="button" class="auth-tab">Mã OTP qua Email</button>
-          </div>
-
-          <!-- Password Login / First-time Signup Form -->
-          <form id="adminPasswordForm" class="admin-form">
-            <div class="form-group">
-              <label for="adminEmailInput">Email quản trị</label>
-              <input id="adminEmailInput" type="email" value="keynzenda@gmail.com" required />
-            </div>
-            <div id="adminPasswordGroup" class="form-group">
-              <label for="adminPasswordInput">Mật khẩu (tối thiểu 6 ký tự)</label>
-              <input id="adminPasswordInput" type="password" minlength="6" placeholder="Nhập mật khẩu Admin..." />
-            </div>
-            <button id="btnAdminAuthSubmit" type="submit" class="btn-primary btn-lg">Đăng nhập Admin</button>
-          </form>
-
-          <!-- OTP Verification Box (shown after signup or OTP send) -->
-          <form id="adminOtpVerifyForm" class="admin-form otp-box hidden">
-            <div class="form-group">
-              <label for="adminOtpCodeInput">Nhập mã xác nhận từ Gmail (6–8 chữ số)</label>
-              <input id="adminOtpCodeInput" type="text" inputmode="numeric" placeholder="Nhập mã số trong email..." required />
-            </div>
-            <button type="submit" class="btn-primary">Xác nhận mã &amp; Vào trang Theo dõi</button>
-          </form>
-
-          <div id="adminAuthMsg" class="auth-message hidden" role="status"></div>
-        </div>
-
-        <!-- Admin Dashboard (visible ONLY after authenticated as keynzenda@gmail.com) -->
+        <!-- Admin Dashboard (unlocked directly via server-verified 6-digit OTP) -->
         <div id="adminDashboard" class="hidden">
           <div class="card admin-header-card">
             <div class="admin-header-left">
               <span class="badge badge-num">ADMIN TRACKING</span>
               <h2>Bảng Theo Dõi Kết Quả Người Làm Bài</h2>
-              <p id="adminSignedInLabel" class="admin-sub">Đang đăng nhập: keynzenda@gmail.com</p>
+              <p id="adminSignedInLabel" class="admin-sub">Đã mở khóa bằng mã OTP bảo mật</p>
             </div>
             <div class="admin-header-actions">
               <button id="btnAdminRefresh" class="btn-primary">↻ Làm mới</button>
               <button id="btnAdminExportCsv" class="btn-secondary">⬇ Xuất CSV</button>
-              <button id="btnAdminLogout" class="btn-outline-danger">Đăng xuất</button>
+              <button id="btnAdminLogout" class="btn-outline-danger">🔒 Khóa lại</button>
             </div>
           </div>
 
@@ -5048,10 +5009,7 @@ window.QUIZ_PART_4 = [
 
   const SUPABASE_URL = "https://yxzhfileiuhtiwpowele.supabase.co";
   const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_fcMK1KEn3_4iYY2RQv3_kw_mQuH75xX";
-  const ADMIN_EMAIL = "keynzenda@gmail.com";
-  const ADMIN_GATE_OTP = "999999";
-  const PUBLIC_SITE_URL = "https://keynzenda.github.io/trac-nghiem-mien-dich-hoc/";
-  const INITIAL_URL_HASH = window.location.hash || "";
+  const ADMIN_SESSION_KEY = "immunology_admin_otp_session";
 
   const sb =
     window.supabase && typeof window.supabase.createClient === "function"
@@ -5094,10 +5052,8 @@ window.QUIZ_PART_4 = [
     bookmarks: {},
     exam: null,
     admin: {
-      user: null,
+      passcode: "",
       gateUnlocked: false,
-      authMode: "login", // "login" | "signup" | "otp"
-      pendingOtpType: "email",
       activeTab: "exams", // "exams" | "practice" | "topwrong"
       search: "",
       examRows: [],
@@ -5945,191 +5901,9 @@ window.QUIZ_PART_4 = [
     });
   }
 
-  // ==================== ADMIN TRACKING DASHBOARD ====================
+  // ==================== ADMIN TRACKING DASHBOARD (6-DIGIT OTP ONLY) ====================
   function isCurrentUserAdmin() {
-    const u = state.admin.user;
-    return Boolean(u && u.email && u.email.toLowerCase() === ADMIN_EMAIL.toLowerCase());
-  }
-
-  function showAdminMessage(msg, type = "info") {
-    const el = $("adminAuthMsg");
-    if (!msg) {
-      el.classList.add("hidden");
-      return;
-    }
-    el.textContent = msg;
-    el.className = `auth-message ${type}`;
-    el.classList.remove("hidden");
-  }
-
-  function setAdminAuthTab(mode) {
-    state.admin.authMode = mode;
-    $("tabAuthLogin").classList.toggle("active", mode === "login");
-    $("tabAuthSignup").classList.toggle("active", mode === "signup");
-    $("tabAuthOtp").classList.toggle("active", mode === "otp");
-
-    const passGroup = $("adminPasswordGroup");
-    const passInput = $("adminPasswordInput");
-    const submitBtn = $("btnAdminAuthSubmit");
-
-    $("adminOtpVerifyForm").classList.add("hidden");
-    showAdminMessage("");
-
-    if (mode === "otp") {
-      passGroup.classList.add("hidden");
-      passInput.required = false;
-      submitBtn.textContent = "Gửi mã OTP tới Gmail";
-    } else if (mode === "signup") {
-      passGroup.classList.remove("hidden");
-      passInput.required = true;
-      submitBtn.textContent = "Tạo tài khoản & mật khẩu Admin";
-    } else {
-      passGroup.classList.remove("hidden");
-      passInput.required = true;
-      submitBtn.textContent = "Đăng nhập Admin";
-    }
-  }
-
-  async function refreshAdminSession() {
-    if (!sb) return;
-    try {
-      const { data } = await sb.auth.getUser();
-      state.admin.user = data && data.user ? data.user : null;
-    } catch (_) {
-      state.admin.user = null;
-    }
-    $("adminDot").classList.toggle("hidden", !isCurrentUserAdmin());
-    if (state.mode === "admin") {
-      renderAdminView();
-    }
-  }
-
-  function getSafeRedirectUrl() {
-    if (window.location.protocol === "http:" || window.location.protocol === "https:") {
-      return window.location.origin + window.location.pathname;
-    }
-    return PUBLIC_SITE_URL;
-  }
-
-  async function handleAdminAuthSubmit(e) {
-    e.preventDefault();
-    if (!sb) {
-      showAdminMessage("Không tải được thư viện Supabase (kiểm tra kết nối mạng).", "error");
-      return;
-    }
-    const email = $("adminEmailInput").value.trim().toLowerCase();
-    const password = $("adminPasswordInput").value;
-
-    if (email !== ADMIN_EMAIL) {
-      showAdminMessage(`Chỉ tài khoản chủ trang web (${ADMIN_EMAIL}) mới có quyền truy cập trang Theo dõi.`, "error");
-      return;
-    }
-
-    showAdminMessage("Đang xử lý...", "info");
-
-    try {
-      if (state.admin.authMode === "login") {
-        const { data, error } = await sb.auth.signInWithPassword({ email, password });
-        if (error) {
-          showAdminMessage(`Đăng nhập thất bại: ${error.message}. Nếu là lần đầu sử dụng, hãy chọn tab "Tạo mật khẩu lần đầu".`, "error");
-          return;
-        }
-        $("adminPasswordInput").value = "";
-        state.admin.user = data.user;
-        state.admin.hasLoaded = false;
-        $("adminDot").classList.toggle("hidden", !isCurrentUserAdmin());
-        showAdminMessage("", "info");
-        renderAdminView();
-      } else if (state.admin.authMode === "signup") {
-        if (!password || password.length < 6) {
-          showAdminMessage("Mật khẩu phải có ít nhất 6 ký tự.", "error");
-          return;
-        }
-        const { data, error } = await sb.auth.signUp({
-          email,
-          password,
-          options: { emailRedirectTo: getSafeRedirectUrl() }
-        });
-        if (error) {
-          showAdminMessage(`Không thể tạo tài khoản: ${error.message}`, "error");
-          return;
-        }
-        if (data.user && Array.isArray(data.user.identities) && data.user.identities.length === 0) {
-          showAdminMessage(
-            `Tài khoản ${email} đã tồn tại. Hãy chuyển sang tab "Đăng nhập mật khẩu" hoặc "Mã OTP qua Email".`,
-            "info"
-          );
-          return;
-        }
-        $("adminPasswordInput").value = "";
-        if (data.session && data.user) {
-          state.admin.user = data.user;
-          state.admin.hasLoaded = false;
-          $("adminDot").classList.toggle("hidden", !isCurrentUserAdmin());
-          showAdminMessage("", "info");
-          renderAdminView();
-        } else {
-          state.admin.pendingOtpType = "signup";
-          $("adminOtpVerifyForm").classList.remove("hidden");
-          showAdminMessage(
-            `Đã gửi email xác nhận tới ${email}. Hãy mở Gmail bấm link xác nhận (hoặc nhập mã số trong email nếu có).`,
-            "success"
-          );
-        }
-      } else {
-        const { error } = await sb.auth.signInWithOtp({
-          email,
-          options: { emailRedirectTo: getSafeRedirectUrl() }
-        });
-        if (error) {
-          showAdminMessage(`Không gửi được mã OTP: ${error.message}`, "error");
-          return;
-        }
-        state.admin.pendingOtpType = "email";
-        $("adminOtpVerifyForm").classList.remove("hidden");
-        showAdminMessage(
-          `Đã gửi link/mã đăng nhập tới ${email}. Hãy mở Gmail bấm link đăng nhập hoặc nhập mã số vào ô bên dưới.`,
-          "success"
-        );
-      }
-    } catch (err) {
-      showAdminMessage(`Lỗi kết nối: ${err && err.message ? err.message : err}`, "error");
-    }
-  }
-
-  async function handleAdminOtpVerify(e) {
-    e.preventDefault();
-    if (!sb) return;
-    const email = $("adminEmailInput").value.trim().toLowerCase();
-    const token = $("adminOtpCodeInput").value.trim();
-    if (email !== ADMIN_EMAIL) {
-      showAdminMessage(`Chỉ tài khoản chủ trang web (${ADMIN_EMAIL}) mới có quyền truy cập.`, "error");
-      return;
-    }
-    if (!token) return;
-
-    showAdminMessage("Đang xác thực mã...", "info");
-    try {
-      const { data, error } = await sb.auth.verifyOtp({
-        email,
-        token,
-        type: state.admin.pendingOtpType || "email"
-      });
-      if (error) {
-        showAdminMessage(`Mã không hợp lệ hoặc đã hết hạn: ${error.message}`, "error");
-        return;
-      }
-      $("adminOtpCodeInput").value = "";
-      $("adminPasswordInput").value = "";
-      state.admin.user = data.user;
-      state.admin.hasLoaded = false;
-      $("adminDot").classList.toggle("hidden", !isCurrentUserAdmin());
-      $("adminOtpVerifyForm").classList.add("hidden");
-      showAdminMessage("", "info");
-      renderAdminView();
-    } catch (err) {
-      showAdminMessage(`Lỗi xác thực: ${err && err.message ? err.message : err}`, "error");
-    }
+    return Boolean(state.admin.gateUnlocked && state.admin.passcode);
   }
 
   function clearPinInputs(focusFirst = false) {
@@ -6142,11 +5916,12 @@ window.QUIZ_PART_4 = [
     }
   }
 
-  function handleAdminPinVerify(e) {
+  async function handleAdminPinVerify(e) {
     if (e) e.preventDefault();
     const boxes = Array.from(document.querySelectorAll("#adminPinForm .pin-digit"));
     const code = boxes.map((b) => b.value.trim()).join("");
     const errEl = $("adminPinError");
+    const submitBtn = $("btnAdminPinSubmit");
 
     if (code.length < 6) {
       errEl.textContent = "Vui lòng nhập đủ 6 chữ số OTP.";
@@ -6154,44 +5929,73 @@ window.QUIZ_PART_4 = [
       return;
     }
 
-    if (code === ADMIN_GATE_OTP) {
-      errEl.classList.add("hidden");
-      clearPinInputs(false);
-      state.admin.gateUnlocked = true;
-      renderAdminView();
-    } else {
-      errEl.textContent = "Mã OTP không đúng. Vui lòng thử lại.";
+    if (!sb) {
+      errEl.textContent = "Không tải được thư viện Supabase (kiểm tra kết nối mạng).";
       errEl.classList.remove("hidden");
-      clearPinInputs(true);
+      return;
+    }
+
+    errEl.classList.add("hidden");
+    submitBtn.disabled = true;
+    submitBtn.textContent = "Đang xác thực...";
+
+    try {
+      const { data, error } = await sb.rpc("admin_get_tracking_data", { p_passcode: code });
+      if (error) {
+        const msg = String(error.message || "");
+        errEl.textContent = msg.includes("INVALID_PASSCODE")
+          ? "Mã OTP không đúng. Vui lòng thử lại."
+          : `Không thể xác thực: ${msg}`;
+        errEl.classList.remove("hidden");
+        clearPinInputs(true);
+        return;
+      }
+
+      state.admin.passcode = code;
+      state.admin.gateUnlocked = true;
+      state.admin.examRows = data && Array.isArray(data.exams) ? data.exams : [];
+      state.admin.practiceRows = data && Array.isArray(data.practice) ? data.practice : [];
+      state.admin.hasLoaded = true;
+      try {
+        sessionStorage.setItem(ADMIN_SESSION_KEY, code);
+      } catch (_) {
+        // ignore storage errors
+      }
+      clearPinInputs(false);
+      $("adminDot").classList.remove("hidden");
+      renderAdminView();
+    } catch (err) {
+      errEl.textContent = `Lỗi kết nối: ${err && err.message ? err.message : err}`;
+      errEl.classList.remove("hidden");
+    } finally {
+      submitBtn.disabled = false;
+      submitBtn.textContent = "Xác nhận mã OTP";
     }
   }
 
   function clearAdminClientData() {
-    state.admin.user = null;
+    state.admin.passcode = "";
     state.admin.gateUnlocked = false;
     state.admin.examRows = [];
     state.admin.practiceRows = [];
     state.admin.expandedKeys = {};
     state.admin.search = "";
     state.admin.hasLoaded = false;
+    try {
+      sessionStorage.removeItem(ADMIN_SESSION_KEY);
+    } catch (_) {
+      // ignore
+    }
     $("adminContentList").innerHTML = "";
-    $("adminPasswordInput").value = "";
-    $("adminOtpCodeInput").value = "";
     $("adminSearchInput").value = "";
     $("adminPinError").classList.add("hidden");
     clearPinInputs(false);
     $("adminDot").classList.add("hidden");
   }
 
-  async function handleAdminLogout() {
-    try {
-      if (sb) await sb.auth.signOut();
-    } catch (_) {
-      // ignore signOut network errors
-    } finally {
-      clearAdminClientData();
-      renderAdminView();
-    }
+  function handleAdminLogout() {
+    clearAdminClientData();
+    renderAdminView();
   }
 
   async function loadAdminData() {
@@ -6201,23 +6005,28 @@ window.QUIZ_PART_4 = [
     $("adminContentList").innerHTML = "";
 
     try {
-      const [examRes, practiceRes] = await Promise.all([
-        sb.from("exam_attempts").select("*").order("created_at", { ascending: false }).limit(500),
-        sb.from("practice_answers").select("*").order("created_at", { ascending: false }).limit(3000)
-      ]);
+      const { data, error } = await sb.rpc("admin_get_tracking_data", {
+        p_passcode: state.admin.passcode
+      });
 
-      if (examRes.error) throw examRes.error;
-      if (practiceRes.error) throw practiceRes.error;
+      if (error) {
+        if (String(error.message || "").includes("INVALID_PASSCODE")) {
+          clearAdminClientData();
+          renderAdminView();
+          return;
+        }
+        throw error;
+      }
 
-      state.admin.examRows = examRes.data || [];
-      state.admin.practiceRows = practiceRes.data || [];
+      state.admin.examRows = data && Array.isArray(data.exams) ? data.exams : [];
+      state.admin.practiceRows = data && Array.isArray(data.practice) ? data.practice : [];
       state.admin.hasLoaded = true;
       renderAdminDashboardData();
     } catch (err) {
       $("adminContentList").innerHTML = `
         <div class="card empty-state">
           <h3>Không tải được dữ liệu theo dõi</h3>
-          <p>${escapeHtml(err && err.message ? err.message : "Vui lòng kiểm tra kết nối và đăng nhập lại bằng email Admin đã xác thực.")}</p>
+          <p>${escapeHtml(err && err.message ? err.message : "Vui lòng kiểm tra kết nối mạng rồi bấm Làm mới.")}</p>
         </div>
       `;
     } finally {
@@ -6227,12 +6036,10 @@ window.QUIZ_PART_4 = [
   }
 
   function renderAdminView() {
-    const authed = isCurrentUserAdmin();
-    const unlocked = authed || state.admin.gateUnlocked;
+    const unlocked = isCurrentUserAdmin();
 
     $("adminPinCard").classList.toggle("hidden", unlocked);
-    $("adminAuthCard").classList.toggle("hidden", !unlocked || authed);
-    $("adminDashboard").classList.toggle("hidden", !authed);
+    $("adminDashboard").classList.toggle("hidden", !unlocked);
 
     if (!unlocked) {
       $("adminPinError").classList.add("hidden");
@@ -6240,13 +6047,11 @@ window.QUIZ_PART_4 = [
       return;
     }
 
-    if (authed) {
-      $("adminSignedInLabel").textContent = `Đang đăng nhập quyền chủ web: ${state.admin.user.email}`;
-      if (!state.admin.hasLoaded) {
-        loadAdminData();
-      } else {
-        renderAdminDashboardData();
-      }
+    $("adminSignedInLabel").textContent = "Đã mở khóa chế độ quản trị bằng mã OTP";
+    if (!state.admin.hasLoaded) {
+      loadAdminData();
+    } else {
+      renderAdminDashboardData();
     }
   }
 
@@ -6428,7 +6233,10 @@ window.QUIZ_PART_4 = [
         card.querySelector(".btn-del-exam").addEventListener("click", async () => {
           if (!confirm(`Xóa lượt thi của "${row.participant_name}"?`)) return;
           try {
-            const { error } = await sb.from("exam_attempts").delete().eq("id", row.id);
+            const { error } = await sb.rpc("admin_delete_exam_attempt", {
+              p_passcode: state.admin.passcode,
+              p_id: row.id
+            });
             if (error) {
               alert(`Không thể xóa lượt thi: ${error.message}`);
               return;
@@ -6498,7 +6306,10 @@ window.QUIZ_PART_4 = [
         card.querySelector(".btn-del-sess").addEventListener("click", async () => {
           if (!confirm(`Xóa toàn bộ lịch sử luyện tập trong phiên này của "${sess.participantName}"?`)) return;
           try {
-            const { error } = await sb.from("practice_answers").delete().eq("session_id", sess.sessionId);
+            const { error } = await sb.rpc("admin_delete_practice_session", {
+              p_passcode: state.admin.passcode,
+              p_session_id: sess.sessionId
+            });
             if (error) {
               alert(`Không thể xóa phiên luyện tập: ${error.message}`);
               return;
@@ -6884,12 +6695,7 @@ window.QUIZ_PART_4 = [
 
     $("adminPinForm").addEventListener("submit", handleAdminPinVerify);
 
-    // Admin Auth & Dashboard events
-    $("tabAuthLogin").addEventListener("click", () => setAdminAuthTab("login"));
-    $("tabAuthSignup").addEventListener("click", () => setAdminAuthTab("signup"));
-    $("tabAuthOtp").addEventListener("click", () => setAdminAuthTab("otp"));
-    $("adminPasswordForm").addEventListener("submit", handleAdminAuthSubmit);
-    $("adminOtpVerifyForm").addEventListener("submit", handleAdminOtpVerify);
+    // Admin Dashboard events
     $("btnAdminLogout").addEventListener("click", handleAdminLogout);
     $("btnAdminRefresh").addEventListener("click", loadAdminData);
     $("btnAdminExportCsv").addEventListener("click", exportAdminCsv);
@@ -6907,28 +6713,6 @@ window.QUIZ_PART_4 = [
         renderAdminDashboardData();
       });
     });
-
-    // Auth state listener (handles Magic Link / confirmation redirect & sign-out cleanly)
-    if (sb) {
-      sb.auth.onAuthStateChange((event, session) => {
-        const nextUser = session && session.user ? session.user : null;
-        if (!nextUser) {
-          clearAdminClientData();
-          if (state.mode === "admin") renderAdminView();
-          return;
-        }
-        state.admin.user = nextUser;
-        $("adminDot").classList.toggle("hidden", !isCurrentUserAdmin());
-        if (isCurrentUserAdmin()) {
-          if (INITIAL_URL_HASH.includes("access_token") && event === "SIGNED_IN") {
-            history.replaceState(null, "", window.location.pathname + window.location.search);
-            switchMode("admin");
-          } else if (state.mode === "admin") {
-            renderAdminView();
-          }
-        }
-      });
-    }
 
     // Keyboard shortcuts
     document.addEventListener("keydown", (e) => {
@@ -6965,35 +6749,28 @@ window.QUIZ_PART_4 = [
     });
   }
 
-  async function init() {
+  function init() {
     loadState();
     applyTheme();
     updateParticipantUI();
     $("toggleHintCount").checked = state.showHintCount;
     populateTopicSelects();
     bindEvents();
-    setAdminAuthTab("login");
     renderPractice();
 
-    if (INITIAL_URL_HASH.includes("error_description=")) {
-      const params = new URLSearchParams(INITIAL_URL_HASH.replace(/^#/, ""));
-      const desc = params.get("error_description");
-      history.replaceState(null, "", window.location.pathname + window.location.search);
-      state.admin.gateUnlocked = true;
-      switchMode("admin");
-      if (desc) showAdminMessage(`Lỗi xác thực email: ${desc}`, "error");
-    } else if (!INITIAL_URL_HASH.includes("access_token") && !state.participantName.trim()) {
-      openNameGate(false);
+    try {
+      const savedCode = sessionStorage.getItem(ADMIN_SESSION_KEY);
+      if (savedCode && savedCode.length === 6) {
+        state.admin.passcode = savedCode;
+        state.admin.gateUnlocked = true;
+        $("adminDot").classList.remove("hidden");
+      }
+    } catch (_) {
+      // ignore
     }
 
-    await refreshAdminSession();
-
-    if (INITIAL_URL_HASH.includes("access_token") && isCurrentUserAdmin()) {
-      history.replaceState(null, "", window.location.pathname + window.location.search);
-      closeNameGate();
-      switchMode("admin");
-    } else if (isCurrentUserAdmin() && state.mode === "admin") {
-      closeNameGate();
+    if (!state.participantName.trim()) {
+      openNameGate(false);
     }
   }
 
