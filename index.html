@@ -88,6 +88,111 @@ button, input, select {
   flex-direction: column;
 }
 
+/* Modal Backdrop & Name Gate */
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  background: rgba(15, 23, 42, 0.62);
+  backdrop-filter: blur(5px);
+  display: grid;
+  place-items: center;
+  padding: 20px;
+}
+
+.modal-card {
+  width: 100%;
+  max-width: 460px;
+  padding: 30px 28px;
+  text-align: center;
+  animation: fadeSlide 0.2s ease;
+}
+
+.modal-icon {
+  width: 56px;
+  height: 56px;
+  margin: 0 auto 12px;
+  border-radius: 16px;
+  background: var(--primary-soft);
+  display: grid;
+  place-items: center;
+  font-size: 1.7rem;
+}
+
+.modal-card h2 {
+  margin: 0 0 8px;
+  font-size: 1.3rem;
+}
+
+.modal-sub {
+  margin: 0 0 20px;
+  font-size: 0.9rem;
+  color: var(--text-muted);
+}
+
+.modal-form {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  text-align: left;
+}
+
+.modal-form label {
+  font-size: 0.84rem;
+  font-weight: 700;
+  color: var(--text-muted);
+}
+
+.modal-form input,
+.admin-form input {
+  width: 100%;
+  padding: 11px 14px;
+  border-radius: 10px;
+  border: 1.5px solid var(--border);
+  background: var(--surface-alt);
+  color: var(--text);
+  font-size: 0.95rem;
+  outline: none;
+}
+
+.modal-form input:focus,
+.admin-form input:focus {
+  border-color: var(--primary);
+  box-shadow: 0 0 0 3px var(--primary-soft);
+}
+
+.modal-submit {
+  width: 100%;
+  margin-top: 6px;
+}
+
+.form-error {
+  margin: 0;
+  color: var(--wrong);
+  font-size: 0.84rem;
+  font-weight: 600;
+}
+
+.modal-footer-link {
+  margin-top: 16px;
+  padding-top: 14px;
+  border-top: 1px solid var(--border);
+}
+
+.link-btn {
+  border: none;
+  background: transparent;
+  color: var(--primary);
+  font-size: 0.84rem;
+  font-weight: 600;
+  cursor: pointer;
+  text-decoration: underline;
+}
+
+.link-btn:hover {
+  color: var(--primary-hover);
+}
+
 /* Topbar */
 .topbar {
   position: sticky;
@@ -99,7 +204,7 @@ button, input, select {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 16px;
+  gap: 14px;
   flex-wrap: wrap;
 }
 
@@ -123,7 +228,7 @@ button, input, select {
 
 .brand-title {
   margin: 0;
-  font-size: 1.05rem;
+  font-size: 1.03rem;
   font-weight: 800;
   letter-spacing: -0.01em;
   line-height: 1.25;
@@ -142,6 +247,7 @@ button, input, select {
   padding: 4px;
   border-radius: 11px;
   gap: 4px;
+  flex-wrap: wrap;
 }
 
 .mode-btn {
@@ -149,10 +255,13 @@ button, input, select {
   background: transparent;
   color: var(--text-muted);
   font-weight: 600;
-  font-size: 0.85rem;
-  padding: 7px 14px;
+  font-size: 0.84rem;
+  padding: 7px 13px;
   border-radius: 8px;
   cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
   transition: all 0.16s ease;
 }
 
@@ -166,10 +275,46 @@ button, input, select {
   box-shadow: 0 2px 8px rgba(15, 118, 110, 0.28);
 }
 
+.mode-btn-admin.active {
+  background: var(--accent);
+}
+
+.admin-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #22c55e;
+  box-shadow: 0 0 0 2px rgba(34, 197, 94, 0.25);
+}
+
 .topbar-right {
   display: flex;
   align-items: center;
   gap: 8px;
+  flex-wrap: wrap;
+}
+
+.user-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  max-width: 200px;
+  padding: 7px 12px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: var(--surface-alt);
+  color: var(--text);
+  font-size: 0.82rem;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.user-pill:hover {
+  border-color: var(--primary);
+  color: var(--primary);
 }
 
 .icon-btn {
@@ -234,21 +379,10 @@ button, input, select {
   font-size: 0.83rem;
 }
 
-.stat-label {
-  color: var(--text-muted);
-}
-
-.stat-correct strong {
-  color: var(--correct);
-}
-
-.stat-wrong strong {
-  color: var(--wrong);
-}
-
-.stat-acc strong {
-  color: var(--primary);
-}
+.stat-label { color: var(--text-muted); }
+.stat-correct strong { color: var(--correct); }
+.stat-wrong strong { color: var(--wrong); }
+.stat-acc strong { color: var(--primary); }
 
 .progress-track {
   flex: 1;
@@ -275,7 +409,7 @@ button, input, select {
 
 .search-box {
   flex: 1.4;
-  min-width: 240px;
+  min-width: 220px;
   display: flex;
   align-items: center;
   gap: 8px;
@@ -375,7 +509,7 @@ button, input, select {
   margin-bottom: 16px;
 }
 
-.meta-badges {
+.meta-badges, .summary-badges {
   display: flex;
   align-items: center;
   gap: 8px;
@@ -412,6 +546,18 @@ button, input, select {
   background: var(--warn-bg);
   color: var(--warn);
   border-color: var(--warn-border);
+}
+
+.badge-sync {
+  background: var(--correct-bg);
+  color: var(--correct);
+  border: 1px solid var(--correct-border);
+}
+
+.badge-wrong-pill {
+  background: var(--wrong-bg);
+  color: var(--wrong);
+  border: 1px solid var(--wrong-border);
 }
 
 .bookmark-btn {
@@ -486,9 +632,7 @@ button, input, select {
   transform: translateY(-1px);
 }
 
-.option-btn:disabled {
-  cursor: default;
-}
+.option-btn:disabled { cursor: default; }
 
 .option-key {
   width: 28px;
@@ -506,9 +650,7 @@ button, input, select {
   margin-top: 1px;
 }
 
-.option-text {
-  flex: 1;
-}
+.option-text { flex: 1; }
 
 .option-status {
   font-size: 0.8rem;
@@ -539,9 +681,7 @@ button, input, select {
   color: #ffffff;
 }
 
-.option-btn.is-correct .option-status {
-  color: var(--correct);
-}
+.option-btn.is-correct .option-status { color: var(--correct); }
 
 .option-btn.is-wrong {
   border-color: var(--wrong-border);
@@ -554,9 +694,7 @@ button, input, select {
   color: #ffffff;
 }
 
-.option-btn.is-wrong .option-status {
-  color: var(--wrong);
-}
+.option-btn.is-wrong .option-status { color: var(--wrong); }
 
 .option-btn.is-missed {
   border-color: var(--correct-border);
@@ -570,9 +708,7 @@ button, input, select {
   color: #ffffff;
 }
 
-.option-btn.is-missed .option-status {
-  color: var(--correct);
-}
+.option-btn.is-missed .option-status { color: var(--correct); }
 
 /* Action buttons */
 .question-actions {
@@ -605,19 +741,9 @@ button, input, select {
   transition: background 0.15s, transform 0.12s;
 }
 
-.btn-primary:hover {
-  background: var(--primary-hover);
-}
-
-.btn-primary:disabled {
-  opacity: 0.5;
-  cursor: not-allowed;
-}
-
-.btn-lg {
-  padding: 12px 26px;
-  font-size: 0.96rem;
-}
+.btn-primary:hover { background: var(--primary-hover); }
+.btn-primary:disabled { opacity: 0.5; cursor: not-allowed; }
+.btn-lg { padding: 12px 26px; font-size: 0.96rem; }
 
 .btn-secondary {
   background: var(--surface-alt);
@@ -630,9 +756,7 @@ button, input, select {
   cursor: pointer;
 }
 
-.btn-secondary:hover {
-  border-color: var(--primary);
-}
+.btn-secondary:hover { border-color: var(--primary); }
 
 .btn-ghost {
   background: transparent;
@@ -645,10 +769,7 @@ button, input, select {
   cursor: pointer;
 }
 
-.btn-ghost:hover {
-  color: var(--primary);
-  border-color: var(--primary);
-}
+.btn-ghost:hover { color: var(--primary); border-color: var(--primary); }
 
 .btn-nav {
   background: var(--surface-alt);
@@ -661,15 +782,8 @@ button, input, select {
   cursor: pointer;
 }
 
-.btn-nav:hover:not(:disabled) {
-  border-color: var(--primary);
-  color: var(--primary);
-}
-
-.btn-nav:disabled {
-  opacity: 0.4;
-  cursor: not-allowed;
-}
+.btn-nav:hover:not(:disabled) { border-color: var(--primary); color: var(--primary); }
+.btn-nav:disabled { opacity: 0.4; cursor: not-allowed; }
 
 .btn-nav-next {
   background: var(--primary-soft);
@@ -687,14 +801,8 @@ button, input, select {
 }
 
 @keyframes fadeSlide {
-  from {
-    opacity: 0;
-    transform: translateY(6px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: translateY(0); }
 }
 
 .result-banner {
@@ -770,9 +878,7 @@ button, input, select {
   border-top: 1px solid var(--border);
 }
 
-.source-label {
-  font-weight: 700;
-}
+.source-label { font-weight: 700; }
 
 .shortcut-bar {
   margin-top: 12px;
@@ -812,16 +918,8 @@ kbd {
   margin-bottom: 10px;
 }
 
-.nav-header h3 {
-  margin: 0;
-  font-size: 0.95rem;
-  font-weight: 700;
-}
-
-.nav-sub {
-  font-size: 0.78rem;
-  color: var(--text-muted);
-}
+.nav-header h3 { margin: 0; font-size: 0.95rem; font-weight: 700; }
+.nav-sub { font-size: 0.78rem; color: var(--text-muted); }
 
 .nav-legend {
   display: flex;
@@ -869,33 +967,11 @@ kbd {
   transition: all 0.12s;
 }
 
-.q-pill:hover {
-  border-color: var(--primary);
-}
-
-.q-pill.current {
-  border-color: var(--primary);
-  box-shadow: 0 0 0 2px var(--primary-soft);
-  font-weight: 800;
-}
-
-.q-pill.correct {
-  background: var(--correct-bg);
-  border-color: var(--correct-border);
-  color: var(--correct);
-}
-
-.q-pill.wrong {
-  background: var(--wrong-bg);
-  border-color: var(--wrong-border);
-  color: var(--wrong);
-}
-
-.q-pill.answered {
-  background: var(--primary-soft);
-  border-color: var(--primary);
-  color: var(--primary-text);
-}
+.q-pill:hover { border-color: var(--primary); }
+.q-pill.current { border-color: var(--primary); box-shadow: 0 0 0 2px var(--primary-soft); font-weight: 800; }
+.q-pill.correct { background: var(--correct-bg); border-color: var(--correct-border); color: var(--correct); }
+.q-pill.wrong { background: var(--wrong-bg); border-color: var(--wrong-border); color: var(--wrong); }
+.q-pill.answered { background: var(--primary-soft); border-color: var(--primary); color: var(--primary-text); }
 
 .q-pill.bookmarked::after {
   content: "";
@@ -920,16 +996,8 @@ kbd {
   padding: 28px 30px;
 }
 
-.exam-setup-header h2 {
-  margin: 0 0 6px;
-  font-size: 1.35rem;
-}
-
-.exam-setup-header p {
-  margin: 0 0 22px;
-  color: var(--text-muted);
-  font-size: 0.92rem;
-}
+.exam-setup-header h2 { margin: 0 0 6px; font-size: 1.35rem; }
+.exam-setup-header p { margin: 0 0 22px; color: var(--text-muted); font-size: 0.92rem; }
 
 .exam-form-grid {
   display: grid;
@@ -965,11 +1033,7 @@ kbd {
   flex-wrap: wrap;
 }
 
-.exam-topbar-info {
-  display: flex;
-  align-items: center;
-  gap: 16px;
-}
+.exam-topbar-info { display: flex; align-items: center; gap: 16px; }
 
 .exam-timer {
   font-family: "JetBrains Mono", monospace;
@@ -981,20 +1045,10 @@ kbd {
   color: var(--primary-text);
 }
 
-.exam-timer.urgent {
-  background: var(--wrong-bg);
-  color: var(--wrong);
-}
+.exam-timer.urgent { background: var(--wrong-bg); color: var(--wrong); }
+.exam-topbar-actions { display: flex; gap: 8px; }
 
-.exam-topbar-actions {
-  display: flex;
-  gap: 8px;
-}
-
-.exam-summary-card {
-  padding: 24px 26px;
-  margin-bottom: 20px;
-}
+.exam-summary-card { padding: 24px 26px; margin-bottom: 20px; }
 
 .summary-top {
   display: flex;
@@ -1004,23 +1058,9 @@ kbd {
   flex-wrap: wrap;
 }
 
-.summary-score {
-  margin: 8px 0 4px;
-  font-size: 1.8rem;
-  font-weight: 800;
-}
-
-.summary-sub {
-  margin: 0;
-  color: var(--text-muted);
-  font-size: 0.92rem;
-}
-
-.summary-actions {
-  display: flex;
-  gap: 10px;
-  flex-wrap: wrap;
-}
+.summary-score { margin: 8px 0 4px; font-size: 1.7rem; font-weight: 800; }
+.summary-sub { margin: 0; color: var(--text-muted); font-size: 0.92rem; }
+.summary-actions { display: flex; gap: 10px; flex-wrap: wrap; }
 
 .topic-breakdown {
   margin-top: 18px;
@@ -1039,10 +1079,7 @@ kbd {
   font-size: 0.84rem;
 }
 
-.topic-stat-box strong {
-  display: block;
-  margin-bottom: 4px;
-}
+.topic-stat-box strong { display: block; margin-bottom: 4px; }
 
 .review-toolbar {
   display: flex;
@@ -1053,23 +1090,16 @@ kbd {
   margin-bottom: 14px;
 }
 
-.review-toolbar h3 {
-  margin: 0;
-  font-size: 1.05rem;
-}
-
-.review-filters {
-  display: flex;
-  gap: 6px;
-}
+.review-toolbar h3 { margin: 0; font-size: 1.05rem; }
+.review-filters { display: flex; gap: 6px; flex-wrap: wrap; }
 
 .review-tab {
   border: 1px solid var(--border);
   background: var(--surface);
   color: var(--text-muted);
-  padding: 6px 12px;
+  padding: 7px 13px;
   border-radius: 999px;
-  font-size: 0.82rem;
+  font-size: 0.83rem;
   font-weight: 600;
   cursor: pointer;
 }
@@ -1080,28 +1110,248 @@ kbd {
   color: #ffffff;
 }
 
-.review-list {
+.review-list { display: flex; flex-direction: column; gap: 14px; }
+.review-item { padding: 20px 22px; }
+
+/* Admin View */
+.admin-auth-card {
+  max-width: 520px;
+  margin: 20px auto;
+  padding: 28px 30px;
+}
+
+.admin-auth-header h2 { margin: 10px 0 6px; font-size: 1.35rem; }
+.admin-auth-header p { margin: 0 0 18px; color: var(--text-muted); font-size: 0.9rem; }
+
+.auth-tabs {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+  background: var(--surface-alt);
+  padding: 4px;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  margin-bottom: 18px;
+}
+
+.auth-tab {
+  border: none;
+  background: transparent;
+  color: var(--text-muted);
+  font-size: 0.78rem;
+  font-weight: 700;
+  padding: 8px 6px;
+  border-radius: 7px;
+  cursor: pointer;
+}
+
+.auth-tab.active {
+  background: var(--surface);
+  color: var(--text);
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.08);
+}
+
+.admin-form {
   display: flex;
   flex-direction: column;
   gap: 14px;
 }
 
-.review-item {
-  padding: 20px 22px;
+.otp-box {
+  margin-top: 16px;
+  padding-top: 16px;
+  border-top: 1px dashed var(--border);
 }
 
-.mobile-only {
-  display: none;
+.auth-message {
+  margin-top: 14px;
+  padding: 11px 14px;
+  border-radius: 10px;
+  font-size: 0.86rem;
+  font-weight: 600;
 }
+
+.auth-message.info {
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+
+.auth-message.error {
+  background: var(--wrong-bg);
+  color: var(--wrong);
+}
+
+.auth-message.success {
+  background: var(--correct-bg);
+  color: var(--correct);
+}
+
+.admin-header-card {
+  padding: 20px 24px;
+  margin-bottom: 16px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.admin-header-left h2 { margin: 8px 0 4px; font-size: 1.35rem; }
+.admin-sub { margin: 0; font-size: 0.86rem; color: var(--text-muted); }
+.admin-header-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+
+.kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 12px;
+  margin-bottom: 18px;
+}
+
+.kpi-card {
+  padding: 16px 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.kpi-label { font-size: 0.8rem; color: var(--text-muted); font-weight: 600; }
+.kpi-value { font-size: 1.65rem; font-weight: 800; color: var(--primary); }
+.kpi-wrong { color: var(--wrong); }
+
+.admin-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 14px;
+}
+
+.admin-subtabs { display: flex; gap: 6px; flex-wrap: wrap; }
+.admin-search { max-width: 340px; }
+
+.admin-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.attempt-card {
+  padding: 18px 20px;
+}
+
+.attempt-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.attempt-user {
+  font-size: 1.05rem;
+  font-weight: 800;
+  margin: 0 0 4px;
+}
+
+.attempt-meta {
+  font-size: 0.82rem;
+  color: var(--text-muted);
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.attempt-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.wrong-drawer {
+  margin-top: 16px;
+  padding-top: 16px;
+  border-top: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.wrong-q-box {
+  background: var(--surface-alt);
+  border: 1px solid var(--border);
+  border-left: 4px solid var(--wrong);
+  border-radius: 10px;
+  padding: 14px 16px;
+}
+
+.wrong-q-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-bottom: 6px;
+}
+
+.wrong-q-title {
+  margin: 0 0 10px;
+  font-size: 0.96rem;
+  font-weight: 700;
+  line-height: 1.5;
+}
+
+.wrong-q-options {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  margin-bottom: 10px;
+  font-size: 0.87rem;
+}
+
+.wq-opt {
+  padding: 6px 10px;
+  border-radius: 7px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+}
+
+.wq-opt.picked-wrong {
+  background: var(--wrong-bg);
+  border-color: var(--wrong-border);
+  color: var(--wrong);
+  font-weight: 600;
+}
+
+.wq-opt.right-ans {
+  background: var(--correct-bg);
+  border-color: var(--correct-border);
+  color: var(--correct);
+  font-weight: 600;
+}
+
+.wrong-q-compare {
+  font-size: 0.83rem;
+  display: flex;
+  gap: 14px;
+  flex-wrap: wrap;
+  margin-bottom: 6px;
+}
+
+.wrong-q-exp {
+  margin: 0;
+  font-size: 0.84rem;
+  color: var(--text-muted);
+  line-height: 1.55;
+}
+
+.mobile-only { display: none; }
 
 @media (max-width: 960px) {
-  .workspace-grid {
-    grid-template-columns: 1fr;
-  }
-
-  .mobile-only {
-    display: grid;
-  }
+  .workspace-grid { grid-template-columns: 1fr; }
+  .mobile-only { display: grid; }
+  .kpi-grid { grid-template-columns: repeat(2, 1fr); }
 
   .nav-sidebar {
     position: fixed;
@@ -1116,26 +1366,46 @@ kbd {
     transition: transform 0.22s ease;
   }
 
-  .nav-sidebar.open {
-    transform: translateX(0);
-  }
-
-  .exam-form-grid {
-    grid-template-columns: 1fr;
-  }
-
-  .question-card {
-    padding: 18px 16px;
-  }
-
-  .topbar {
-    padding: 10px 14px;
-  }
+  .nav-sidebar.open { transform: translateX(0); }
+  .exam-form-grid { grid-template-columns: 1fr; }
+  .question-card { padding: 18px 16px; }
+  .topbar { padding: 10px 14px; }
+  .auth-tabs { grid-template-columns: 1fr; }
 }
 
-</style>
+  </style>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.121.0/dist/umd/supabase.min.js"></script>
 </head>
 <body>
+  <!-- Mandatory Name Gate Modal -->
+  <div id="nameGateModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="nameGateTitle">
+    <div class="card modal-card">
+      <div class="modal-icon" aria-hidden="true">🧬</div>
+      <h2 id="nameGateTitle">Nhập tên của bạn để bắt đầu</h2>
+      <p class="modal-sub">
+        Hệ thống sẽ ghi nhận tên và kết quả làm bài của bạn trong bộ <strong>200 Câu Trắc Nghiệm Miễn Dịch Học</strong>.
+      </p>
+      <form id="nameGateForm" class="modal-form">
+        <label for="participantNameInput">Họ và tên (hoặc Tên + Lớp)</label>
+        <input
+          id="participantNameInput"
+          type="text"
+          maxlength="80"
+          placeholder="Ví dụ: Nguyễn Văn An - Y2A"
+          autocomplete="name"
+          required
+        />
+        <p id="nameGateError" class="form-error hidden"></p>
+        <button type="submit" class="btn-primary btn-lg modal-submit">Bắt đầu làm bài</button>
+      </form>
+      <div class="modal-footer-link">
+        <button id="btnGateOpenAdmin" type="button" class="link-btn">
+          Tôi là chủ trang web (Đăng nhập trang Theo dõi Admin)
+        </button>
+      </div>
+    </div>
+  </div>
+
   <div class="app-shell">
     <!-- Top Header -->
     <header class="topbar">
@@ -1160,15 +1430,23 @@ kbd {
       <div class="topbar-center">
         <div class="mode-switch" role="tablist" aria-label="Chế độ học">
           <button id="btnModePractice" class="mode-btn active" role="tab" aria-selected="true">
-            Luyện tập &amp; Giải thích
+            Luyện tập
           </button>
           <button id="btnModeExam" class="mode-btn" role="tab" aria-selected="false">
-            Thi thử tính điểm
+            Thi thử
+          </button>
+          <button id="btnModeAdmin" class="mode-btn mode-btn-admin" role="tab" aria-selected="false" title="Trang theo dõi kết quả người làm bài (dành cho chủ web)">
+            <span id="adminDot" class="admin-dot hidden"></span>
+            Theo dõi (Admin)
           </button>
         </div>
       </div>
 
       <div class="topbar-right">
+        <button id="btnParticipantPill" class="user-pill" title="Bấm để đổi tên người làm bài">
+          <span>👤</span>
+          <span id="participantNameLabel">Chưa nhập tên</span>
+        </button>
         <button id="btnToggleNavMobile" class="icon-btn mobile-only" title="Danh sách câu hỏi" aria-label="Danh sách câu hỏi">
           <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2">
             <rect x="3" y="3" width="7" height="7" rx="1" />
@@ -1338,7 +1616,7 @@ kbd {
         <div id="examSetupCard" class="card exam-setup-card">
           <div class="exam-setup-header">
             <h2>Tạo Đề Thi Thử Miễn Dịch Học</h2>
-            <p>Hệ thống tự động rút ngẫu nhiên câu hỏi từ ngân hàng 200 câu đã kiểm chứng, chấm điểm và giải thích từng câu sau khi nộp bài.</p>
+            <p>Hệ thống tự động rút ngẫu nhiên câu hỏi từ ngân hàng 200 câu đã kiểm chứng, chấm điểm, lưu kết quả và giải thích từng câu sau khi nộp bài.</p>
           </div>
 
           <div class="exam-form-grid">
@@ -1437,7 +1715,10 @@ kbd {
           <div class="card exam-summary-card">
             <div class="summary-top">
               <div>
-                <span class="badge badge-topic">Kết quả bài thi thử</span>
+                <div class="summary-badges">
+                  <span class="badge badge-topic">Kết quả bài thi thử</span>
+                  <span id="examSyncBadge" class="badge badge-sync hidden"></span>
+                </div>
                 <h2 id="examScoreHeadline" class="summary-score">0 / 40 (0%)</h2>
                 <p id="examScoreSub" class="summary-sub"></p>
               </div>
@@ -1460,11 +1741,108 @@ kbd {
           <div id="examReviewList" class="review-list"></div>
         </div>
       </section>
+
+      <!-- Admin Tracking View -->
+      <section id="adminView" class="admin-view hidden">
+        <!-- Admin Auth Gate -->
+        <div id="adminAuthCard" class="card admin-auth-card">
+          <div class="admin-auth-header">
+            <span class="badge badge-topic">Khu vực quản trị riêng tư</span>
+            <h2>Đăng nhập tài khoản Admin</h2>
+            <p>Chỉ tài khoản chính <strong>keynzenda@gmail.com</strong> mới được phép xem dữ liệu làm bài và chi tiết câu sai của người truy cập.</p>
+          </div>
+
+          <div class="auth-tabs" role="tablist">
+            <button id="tabAuthLogin" type="button" class="auth-tab active">Đăng nhập mật khẩu</button>
+            <button id="tabAuthSignup" type="button" class="auth-tab">Tạo mật khẩu lần đầu</button>
+            <button id="tabAuthOtp" type="button" class="auth-tab">Mã OTP qua Email</button>
+          </div>
+
+          <!-- Password Login / First-time Signup Form -->
+          <form id="adminPasswordForm" class="admin-form">
+            <div class="form-group">
+              <label for="adminEmailInput">Email quản trị</label>
+              <input id="adminEmailInput" type="email" value="keynzenda@gmail.com" required />
+            </div>
+            <div id="adminPasswordGroup" class="form-group">
+              <label for="adminPasswordInput">Mật khẩu (tối thiểu 6 ký tự)</label>
+              <input id="adminPasswordInput" type="password" minlength="6" placeholder="Nhập mật khẩu Admin..." />
+            </div>
+            <button id="btnAdminAuthSubmit" type="submit" class="btn-primary btn-lg">Đăng nhập Admin</button>
+          </form>
+
+          <!-- OTP Verification Box (shown after signup or OTP send) -->
+          <form id="adminOtpVerifyForm" class="admin-form otp-box hidden">
+            <div class="form-group">
+              <label for="adminOtpCodeInput">Nhập mã xác nhận từ Gmail (6–8 chữ số)</label>
+              <input id="adminOtpCodeInput" type="text" inputmode="numeric" placeholder="Nhập mã số trong email..." required />
+            </div>
+            <button type="submit" class="btn-primary">Xác nhận mã &amp; Vào trang Theo dõi</button>
+          </form>
+
+          <div id="adminAuthMsg" class="auth-message hidden" role="status"></div>
+        </div>
+
+        <!-- Admin Dashboard (visible ONLY after authenticated as keynzenda@gmail.com) -->
+        <div id="adminDashboard" class="hidden">
+          <div class="card admin-header-card">
+            <div class="admin-header-left">
+              <span class="badge badge-num">ADMIN TRACKING</span>
+              <h2>Bảng Theo Dõi Kết Quả Người Làm Bài</h2>
+              <p id="adminSignedInLabel" class="admin-sub">Đang đăng nhập: keynzenda@gmail.com</p>
+            </div>
+            <div class="admin-header-actions">
+              <button id="btnAdminRefresh" class="btn-primary">↻ Làm mới</button>
+              <button id="btnAdminExportCsv" class="btn-secondary">⬇ Xuất CSV</button>
+              <button id="btnAdminLogout" class="btn-outline-danger">Đăng xuất</button>
+            </div>
+          </div>
+
+          <div class="kpi-grid">
+            <div class="card kpi-card">
+              <span class="kpi-label">Tổng lượt thi thử</span>
+              <strong id="kpiExamCount" class="kpi-value">0</strong>
+            </div>
+            <div class="card kpi-card">
+              <span class="kpi-label">Phiên luyện tập</span>
+              <strong id="kpiPracticeSessions" class="kpi-value">0</strong>
+            </div>
+            <div class="card kpi-card">
+              <span class="kpi-label">Điểm TB thi thử</span>
+              <strong id="kpiAvgScore" class="kpi-value">0%</strong>
+            </div>
+            <div class="card kpi-card">
+              <span class="kpi-label">Tổng lượt trả lời sai</span>
+              <strong id="kpiTotalWrong" class="kpi-value kpi-wrong">0</strong>
+            </div>
+          </div>
+
+          <div class="admin-toolbar">
+            <div class="admin-subtabs">
+              <button class="review-tab active" data-admin-tab="exams">Lượt Thi Thử</button>
+              <button class="review-tab" data-admin-tab="practice">Lượt Luyện Tập</button>
+              <button class="review-tab" data-admin-tab="topwrong">Top Câu Sai Nhiều Nhất</button>
+            </div>
+            <div class="search-box admin-search">
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2">
+                <circle cx="11" cy="11" r="8" />
+                <path d="M21 21l-4.35-4.35" />
+              </svg>
+              <input id="adminSearchInput" type="search" placeholder="Lọc theo tên người làm hoặc số câu..." />
+            </div>
+          </div>
+
+          <div id="adminLoading" class="card empty-state hidden">
+            <p>Đang tải dữ liệu từ Supabase...</p>
+          </div>
+          <div id="adminContentList" class="admin-list"></div>
+        </div>
+      </section>
     </main>
   </div>
 
   <!-- Scripts -->
-<script>
+  <script>
 window.QUIZ_PART_1 = [
   {
     id: 1,
@@ -2268,7 +2646,8 @@ window.QUIZ_PART_1 = [
   }
 ];
 
-
+  </script>
+  <script>
 window.QUIZ_PART_2 = [
   {
     id: 51,
@@ -3071,7 +3450,8 @@ window.QUIZ_PART_2 = [
   }
 ];
 
-
+  </script>
+  <script>
 window.QUIZ_PART_3 = [
   {
     id: 101,
@@ -3860,7 +4240,8 @@ window.QUIZ_PART_3 = [
   }
 ];
 
-
+  </script>
+  <script>
 window.QUIZ_PART_4 = [
   {
     id: 151,
@@ -4575,9 +4956,19 @@ window.QUIZ_PART_4 = [
   }
 ];
 
-
+  </script>
+  <script>
 (function () {
   "use strict";
+
+  const SUPABASE_URL = "https://yxzhfileiuhtiwpowele.supabase.co";
+  const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_fcMK1KEn3_4iYY2RQv3_kw_mQuH75xX";
+  const ADMIN_EMAIL = "keynzenda@gmail.com";
+
+  const sb =
+    window.supabase && typeof window.supabase.createClient === "function"
+      ? window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY)
+      : null;
 
   const ALL_QUESTIONS = [
     ...(window.QUIZ_PART_1 || []),
@@ -4586,29 +4977,51 @@ window.QUIZ_PART_4 = [
     ...(window.QUIZ_PART_4 || [])
   ].sort((a, b) => a.id - b.id);
 
-  const STORAGE_KEY = "immunology_quiz_state_v1";
+  const QUESTION_MAP = new Map(ALL_QUESTIONS.map((q) => [q.id, q]));
+
+  const STORAGE_KEY = "immunology_quiz_state_v2";
+
+  function generateUuid() {
+    if (window.crypto && typeof window.crypto.randomUUID === "function") {
+      return window.crypto.randomUUID();
+    }
+    return "xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g, (c) => {
+      const r = (Math.random() * 16) | 0;
+      const v = c === "x" ? r : (r & 0x3) | 0x8;
+      return v.toString(16);
+    });
+  }
 
   const state = {
-    mode: "practice", // "practice" | "exam"
+    mode: "practice", // "practice" | "exam" | "admin"
     theme: "light",
+    participantName: "",
+    sessionId: generateUuid(),
     currentId: 1,
     search: "",
     topic: "all",
     statusFilter: "all",
     showHintCount: true,
-    // practice progress: { [id]: { selected: string[], checked: boolean, isCorrect: boolean, revealed: boolean } }
     progress: {},
     bookmarks: {},
-    // exam state
-    exam: null
+    exam: null,
+    admin: {
+      user: null,
+      authMode: "login", // "login" | "signup" | "otp"
+      pendingOtpType: "email",
+      activeTab: "exams", // "exams" | "practice" | "topwrong"
+      search: "",
+      examRows: [],
+      practiceRows: [],
+      expandedKeys: {}
+    }
   };
 
-  // DOM helpers
   const $ = (id) => document.getElementById(id);
 
   function loadState() {
     try {
-      const raw = localStorage.getItem(STORAGE_KEY);
+      const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem("immunology_quiz_state_v1");
       if (raw) {
         const parsed = JSON.parse(raw);
         if (parsed.progress) state.progress = parsed.progress;
@@ -4616,6 +5029,8 @@ window.QUIZ_PART_4 = [
         if (parsed.theme) state.theme = parsed.theme;
         if (parsed.currentId) state.currentId = parsed.currentId;
         if (typeof parsed.showHintCount === "boolean") state.showHintCount = parsed.showHintCount;
+        if (parsed.participantName) state.participantName = parsed.participantName;
+        if (parsed.sessionId) state.sessionId = parsed.sessionId;
       }
     } catch (_) {
       // ignore storage errors
@@ -4631,7 +5046,9 @@ window.QUIZ_PART_4 = [
           bookmarks: state.bookmarks,
           theme: state.theme,
           currentId: state.currentId,
-          showHintCount: state.showHintCount
+          showHintCount: state.showHintCount,
+          participantName: state.participantName,
+          sessionId: state.sessionId
         })
       );
     } catch (_) {
@@ -4646,6 +5063,99 @@ window.QUIZ_PART_4 = [
     return sa.every((val, idx) => val === sb[idx]);
   }
 
+  function escapeHtml(str) {
+    return String(str)
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;");
+  }
+
+  function formatDateTime(iso) {
+    if (!iso) return "";
+    const d = new Date(iso);
+    if (Number.isNaN(d.getTime())) return iso;
+    return d.toLocaleString("vi-VN", {
+      day: "2-digit",
+      month: "2-digit",
+      year: "numeric",
+      hour: "2-digit",
+      minute: "2-digit"
+    });
+  }
+
+  function formatTime(sec) {
+    const sTotal = Math.max(0, Number(sec) || 0);
+    const m = Math.floor(sTotal / 60);
+    const s = sTotal % 60;
+    return `${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
+  }
+
+  // ==================== NAME GATE ====================
+  function updateParticipantUI() {
+    const label = $("participantNameLabel");
+    label.textContent = state.participantName ? state.participantName : "Nhập tên";
+  }
+
+  function openNameGate(prefill = false) {
+    const modal = $("nameGateModal");
+    const input = $("participantNameInput");
+    $("nameGateError").classList.add("hidden");
+    input.value = prefill ? state.participantName : "";
+    modal.classList.remove("hidden");
+    setTimeout(() => input.focus(), 50);
+  }
+
+  function closeNameGate() {
+    $("nameGateModal").classList.add("hidden");
+  }
+
+  function ensureParticipantName() {
+    if (state.mode === "admin") return true;
+    if (!state.participantName || !state.participantName.trim()) {
+      openNameGate(false);
+      return false;
+    }
+    return true;
+  }
+
+  // ==================== CLOUD SYNC ====================
+  async function recordPracticeAnswerToCloud(questionId, chosen, isCorrect) {
+    if (!sb || !state.participantName.trim()) return;
+    try {
+      await sb.from("practice_answers").insert({
+        session_id: state.sessionId,
+        participant_name: state.participantName.trim(),
+        question_id: questionId,
+        chosen: Array.isArray(chosen) ? [...chosen].sort() : [],
+        is_correct: Boolean(isCorrect)
+      });
+    } catch (_) {
+      // silent fallback when offline
+    }
+  }
+
+  async function recordExamAttemptToCloud(payload) {
+    const badge = $("examSyncBadge");
+    if (!sb || !state.participantName.trim()) {
+      badge.classList.add("hidden");
+      return;
+    }
+    badge.classList.remove("hidden");
+    badge.textContent = "Đang lưu kết quả...";
+    try {
+      const { error } = await sb.from("exam_attempts").insert(payload);
+      if (error) {
+        badge.textContent = "Không lưu được lên máy chủ";
+      } else {
+        badge.textContent = `✓ Đã ghi nhận lượt thi của ${payload.participant_name}`;
+      }
+    } catch (_) {
+      badge.textContent = "Chế độ ngoại tuyến (chưa đồng bộ)";
+    }
+  }
+
+  // ==================== THEME & TOPICS ====================
   function applyTheme() {
     document.documentElement.setAttribute("data-theme", state.theme);
     $("themeIcon").textContent = state.theme === "dark" ? "☀️" : "🌙";
@@ -4677,6 +5187,7 @@ window.QUIZ_PART_4 = [
     });
   }
 
+  // ==================== PRACTICE MODE ====================
   function getFilteredQuestions() {
     const query = state.search.trim().toLowerCase();
     return ALL_QUESTIONS.filter((q) => {
@@ -4795,20 +5306,16 @@ window.QUIZ_PART_4 = [
       revealed: false
     };
 
-    // Header badges
     $("qNumberBadge").textContent = `Câu ${q.id} / ${ALL_QUESTIONS.length}`;
     $("qTopicBadge").textContent = q.topic;
     const typeBadge = $("qTypeBadge");
     typeBadge.textContent = getTypeLabel(q);
     typeBadge.classList.toggle("multi", q.type === "multiple");
 
-    // Bookmark button
     const isBookmarked = Boolean(state.bookmarks[q.id]);
-    const btnBookmark = $("btnBookmark");
-    btnBookmark.classList.toggle("active", isBookmarked);
+    $("btnBookmark").classList.toggle("active", isBookmarked);
     $("bookmarkIcon").textContent = isBookmarked ? "★" : "☆";
 
-    // Question text & multi-select hint
     $("questionText").textContent = `${q.id}. ${q.question}`;
     const multiHint = $("multiHint");
     if (q.type === "multiple" && !rec.checked) {
@@ -4820,7 +5327,6 @@ window.QUIZ_PART_4 = [
       multiHint.classList.add("hidden");
     }
 
-    // Options
     const optionsList = $("optionsList");
     optionsList.innerHTML = "";
     q.options.forEach((opt) => {
@@ -4858,7 +5364,6 @@ window.QUIZ_PART_4 = [
       optionsList.appendChild(btn);
     });
 
-    // Action buttons
     const btnCheck = $("btnCheckAnswer");
     const btnRedo = $("btnRedoQuestion");
     const btnShow = $("btnShowAnswer");
@@ -4881,7 +5386,6 @@ window.QUIZ_PART_4 = [
     $("btnPrev").disabled = currentIndex === 0;
     $("btnNext").disabled = currentIndex === list.length - 1;
 
-    // Explanation panel
     const expBox = $("explanationBox");
     if (rec.checked) {
       expBox.classList.remove("hidden");
@@ -4914,7 +5418,6 @@ window.QUIZ_PART_4 = [
       expBox.classList.add("hidden");
     }
 
-    // Sidebar question grid
     const grid = $("questionGrid");
     grid.innerHTML = "";
     list.forEach((item) => {
@@ -4939,6 +5442,7 @@ window.QUIZ_PART_4 = [
   }
 
   function handlePracticeOptionClick(q, key) {
+    if (!ensureParticipantName()) return;
     const rec = state.progress[q.id] || {
       selected: [],
       checked: false,
@@ -4964,10 +5468,12 @@ window.QUIZ_PART_4 = [
       state.progress[q.id] = rec;
       saveState();
       renderPractice();
+      recordPracticeAnswerToCloud(q.id, rec.selected, rec.isCorrect);
     }
   }
 
   function checkCurrentPracticeQuestion() {
+    if (!ensureParticipantName()) return;
     const q = ALL_QUESTIONS.find((item) => item.id === state.currentId);
     if (!q) return;
     const rec = state.progress[q.id];
@@ -4979,21 +5485,25 @@ window.QUIZ_PART_4 = [
     state.progress[q.id] = rec;
     saveState();
     renderPractice();
+    recordPracticeAnswerToCloud(q.id, rec.selected, rec.isCorrect);
   }
 
   function revealCurrentPracticeAnswer() {
+    if (!ensureParticipantName()) return;
     const q = ALL_QUESTIONS.find((item) => item.id === state.currentId);
     if (!q) return;
     const prev = state.progress[q.id];
     const selected = prev ? prev.selected : [];
+    const isCorrect = arraysEqualSorted(selected, q.answers);
     state.progress[q.id] = {
       selected,
       checked: true,
-      isCorrect: arraysEqualSorted(selected, q.answers),
+      isCorrect,
       revealed: true
     };
     saveState();
     renderPractice();
+    recordPracticeAnswerToCloud(q.id, selected, isCorrect);
   }
 
   function redoCurrentPracticeQuestion() {
@@ -5034,12 +5544,6 @@ window.QUIZ_PART_4 = [
     return copy;
   }
 
-  function formatTime(sec) {
-    const m = Math.floor(sec / 60);
-    const s = sec % 60;
-    return `${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
-  }
-
   function clearExamTimer() {
     if (state.exam && state.exam.timerId) {
       clearInterval(state.exam.timerId);
@@ -5048,6 +5552,7 @@ window.QUIZ_PART_4 = [
   }
 
   function startExam() {
+    if (!ensureParticipantName()) return;
     const count = parseInt($("examCount").value, 10) || 40;
     const topic = $("examTopic").value;
     const minutes = parseInt($("examDuration").value, 10) || 0;
@@ -5060,7 +5565,8 @@ window.QUIZ_PART_4 = [
     clearExamTimer();
     state.exam = {
       questions: selectedQuestions,
-      answers: {}, // { [index]: string[] }
+      topicFilter: topic,
+      answers: {},
       currentIdx: 0,
       submitted: false,
       reviewFilter: "all",
@@ -5190,15 +5696,24 @@ window.QUIZ_PART_4 = [
 
     clearExamTimer();
     exam.submitted = true;
-    exam.elapsedSeconds = Math.round((Date.now() - exam.startedAt) / 1000);
+    exam.elapsedSeconds = Math.max(1, Math.round((Date.now() - exam.startedAt) / 1000));
 
     let correctCount = 0;
     const topicStats = new Map();
+    const wrongDetails = [];
 
     exam.results = exam.questions.map((q, idx) => {
-      const chosen = exam.answers[idx] || [];
+      const chosen = exam.answers[idx] ? [...exam.answers[idx]].sort() : [];
       const isCorrect = arraysEqualSorted(chosen, q.answers);
-      if (isCorrect) correctCount++;
+      if (isCorrect) {
+        correctCount++;
+      } else {
+        wrongDetails.push({
+          qid: q.id,
+          chosen,
+          correct: q.answers
+        });
+      }
 
       const cur = topicStats.get(q.topic) || { total: 0, correct: 0 };
       cur.total++;
@@ -5208,11 +5723,13 @@ window.QUIZ_PART_4 = [
       return { idx, q, chosen, isCorrect };
     });
 
-    const pct = Math.round((correctCount / exam.questions.length) * 100);
-    const score10 = ((correctCount / exam.questions.length) * 10).toFixed(2);
+    const total = exam.questions.length;
+    const wrongCount = total - correctCount;
+    const pct = Number(((correctCount / total) * 100).toFixed(2));
+    const score10 = ((correctCount / total) * 10).toFixed(2);
 
-    $("examScoreHeadline").textContent = `${correctCount} / ${exam.questions.length} câu đúng (${pct}%) · Thang 10: ${score10}`;
-    $("examScoreSub").textContent = `Thời gian làm bài: ${formatTime(exam.elapsedSeconds)} · Đúng ${correctCount} · Sai / bỏ trống ${exam.questions.length - correctCount}`;
+    $("examScoreHeadline").textContent = `${correctCount} / ${total} câu đúng (${Math.round(pct)}%) · Thang 10: ${score10}`;
+    $("examScoreSub").textContent = `Người làm: ${state.participantName} · Thời gian: ${formatTime(exam.elapsedSeconds)} · Đúng ${correctCount} · Sai / bỏ trống ${wrongCount}`;
 
     const breakdown = $("examTopicBreakdown");
     breakdown.innerHTML = "";
@@ -5227,6 +5744,17 @@ window.QUIZ_PART_4 = [
     $("examActiveWrap").classList.add("hidden");
     $("examResultWrap").classList.remove("hidden");
     renderExamReview();
+
+    recordExamAttemptToCloud({
+      participant_name: state.participantName.trim(),
+      topic_filter: exam.topicFilter || "all",
+      total_questions: total,
+      correct_count: correctCount,
+      wrong_count: wrongCount,
+      score_percent: pct,
+      duration_seconds: Math.min(86400, exam.elapsedSeconds),
+      wrong_details: wrongDetails
+    });
   }
 
   function renderExamReview() {
@@ -5252,7 +5780,7 @@ window.QUIZ_PART_4 = [
       const item = document.createElement("article");
       item.className = "card review-item";
 
-      const chosenStr = chosen.length ? [...chosen].sort().join(", ") : "Chưa chọn";
+      const chosenStr = chosen.length ? chosen.join(", ") : "Chưa chọn";
       const correctStr = q.answers.join(", ");
 
       const optionsHtml = q.options
@@ -5317,40 +5845,662 @@ window.QUIZ_PART_4 = [
     });
   }
 
-  function switchMode(mode) {
-    state.mode = mode;
-    const isPractice = mode === "practice";
-    $("btnModePractice").classList.toggle("active", isPractice);
-    $("btnModePractice").setAttribute("aria-selected", String(isPractice));
-    $("btnModeExam").classList.toggle("active", !isPractice);
-    $("btnModeExam").setAttribute("aria-selected", String(!isPractice));
+  // ==================== ADMIN TRACKING DASHBOARD ====================
+  function isCurrentUserAdmin() {
+    const u = state.admin.user;
+    return Boolean(u && u.email && u.email.toLowerCase() === ADMIN_EMAIL.toLowerCase());
+  }
 
-    $("practiceControls").classList.toggle("hidden", !isPractice);
-    $("practiceView").classList.toggle("hidden", !isPractice);
-    $("examView").classList.toggle("hidden", isPractice);
+  function showAdminMessage(msg, type = "info") {
+    const el = $("adminAuthMsg");
+    if (!msg) {
+      el.classList.add("hidden");
+      return;
+    }
+    el.textContent = msg;
+    el.className = `auth-message ${type}`;
+    el.classList.remove("hidden");
+  }
 
-    if (isPractice) {
-      renderPractice();
-    } else if (!state.exam) {
-      $("examSetupCard").classList.remove("hidden");
-      $("examActiveWrap").classList.add("hidden");
-      $("examResultWrap").classList.add("hidden");
+  function setAdminAuthTab(mode) {
+    state.admin.authMode = mode;
+    $("tabAuthLogin").classList.toggle("active", mode === "login");
+    $("tabAuthSignup").classList.toggle("active", mode === "signup");
+    $("tabAuthOtp").classList.toggle("active", mode === "otp");
+
+    const passGroup = $("adminPasswordGroup");
+    const passInput = $("adminPasswordInput");
+    const submitBtn = $("btnAdminAuthSubmit");
+
+    $("adminOtpVerifyForm").classList.add("hidden");
+    showAdminMessage("");
+
+    if (mode === "otp") {
+      passGroup.classList.add("hidden");
+      passInput.required = false;
+      submitBtn.textContent = "Gửi mã OTP tới Gmail";
+    } else if (mode === "signup") {
+      passGroup.classList.remove("hidden");
+      passInput.required = true;
+      submitBtn.textContent = "Tạo tài khoản & mật khẩu Admin";
+    } else {
+      passGroup.classList.remove("hidden");
+      passInput.required = true;
+      submitBtn.textContent = "Đăng nhập Admin";
     }
   }
 
-  function escapeHtml(str) {
-    return String(str)
-      .replace(/&/g, "&amp;")
-      .replace(/</g, "&lt;")
-      .replace(/>/g, "&gt;")
-      .replace(/"/g, "&quot;");
+  async function refreshAdminSession() {
+    if (!sb) return;
+    try {
+      const { data } = await sb.auth.getUser();
+      state.admin.user = data && data.user ? data.user : null;
+    } catch (_) {
+      state.admin.user = null;
+    }
+    $("adminDot").classList.toggle("hidden", !isCurrentUserAdmin());
+    if (state.mode === "admin") {
+      renderAdminView();
+    }
+  }
+
+  async function handleAdminAuthSubmit(e) {
+    e.preventDefault();
+    if (!sb) {
+      showAdminMessage("Không tải được thư viện Supabase (kiểm tra kết nối mạng).", "error");
+      return;
+    }
+    const email = $("adminEmailInput").value.trim().toLowerCase();
+    const password = $("adminPasswordInput").value;
+
+    if (email !== ADMIN_EMAIL) {
+      showAdminMessage(`Chỉ tài khoản chủ trang web (${ADMIN_EMAIL}) mới có quyền truy cập trang Theo dõi.`, "error");
+      return;
+    }
+
+    showAdminMessage("Đang xử lý...", "info");
+
+    try {
+      if (state.admin.authMode === "login") {
+        const { data, error } = await sb.auth.signInWithPassword({ email, password });
+        if (error) {
+          showAdminMessage(`Đăng nhập thất bại: ${error.message}. Nếu là lần đầu sử dụng, hãy chọn tab "Tạo mật khẩu lần đầu".`, "error");
+          return;
+        }
+        state.admin.user = data.user;
+        $("adminDot").classList.toggle("hidden", !isCurrentUserAdmin());
+        showAdminMessage("", "info");
+        renderAdminView();
+        loadAdminData();
+      } else if (state.admin.authMode === "signup") {
+        if (!password || password.length < 6) {
+          showAdminMessage("Mật khẩu phải có ít nhất 6 ký tự.", "error");
+          return;
+        }
+        const { data, error } = await sb.auth.signUp({
+          email,
+          password,
+          options: {
+            emailRedirectTo: window.location.origin + window.location.pathname
+          }
+        });
+        if (error) {
+          showAdminMessage(`Không thể tạo tài khoản: ${error.message}`, "error");
+          return;
+        }
+        if (data.session && data.user) {
+          state.admin.user = data.user;
+          $("adminDot").classList.toggle("hidden", !isCurrentUserAdmin());
+          showAdminMessage("", "info");
+          renderAdminView();
+          loadAdminData();
+        } else {
+          state.admin.pendingOtpType = "signup";
+          $("adminOtpVerifyForm").classList.remove("hidden");
+          showAdminMessage(
+            `Đã gửi email xác nhận tới ${email}. Hãy mở Gmail bấm link xác nhận HOẶC nhập mã số trong email vào ô bên dưới.`,
+            "success"
+          );
+        }
+      } else {
+        const { error } = await sb.auth.signInWithOtp({
+          email,
+          options: {
+            emailRedirectTo: window.location.origin + window.location.pathname
+          }
+        });
+        if (error) {
+          showAdminMessage(`Không gửi được mã OTP: ${error.message}`, "error");
+          return;
+        }
+        state.admin.pendingOtpType = "email";
+        $("adminOtpVerifyForm").classList.remove("hidden");
+        showAdminMessage(
+          `Đã gửi mã đăng nhập tới ${email}. Hãy mở Gmail nhập mã số vào ô bên dưới (hoặc bấm link trong email).`,
+          "success"
+        );
+      }
+    } catch (err) {
+      showAdminMessage(`Lỗi kết nối: ${err && err.message ? err.message : err}`, "error");
+    }
+  }
+
+  async function handleAdminOtpVerify(e) {
+    e.preventDefault();
+    if (!sb) return;
+    const email = $("adminEmailInput").value.trim().toLowerCase();
+    const token = $("adminOtpCodeInput").value.trim();
+    if (!token) return;
+
+    showAdminMessage("Đang xác thực mã...", "info");
+    const { data, error } = await sb.auth.verifyOtp({
+      email,
+      token,
+      type: state.admin.pendingOtpType || "email"
+    });
+    if (error) {
+      showAdminMessage(`Mã không hợp lệ hoặc đã hết hạn: ${error.message}`, "error");
+      return;
+    }
+    state.admin.user = data.user;
+    $("adminDot").classList.toggle("hidden", !isCurrentUserAdmin());
+    $("adminOtpVerifyForm").classList.add("hidden");
+    showAdminMessage("", "info");
+    renderAdminView();
+    loadAdminData();
+  }
+
+  async function handleAdminLogout() {
+    if (!sb) return;
+    await sb.auth.signOut();
+    state.admin.user = null;
+    state.admin.examRows = [];
+    state.admin.practiceRows = [];
+    $("adminDot").classList.add("hidden");
+    renderAdminView();
+  }
+
+  async function loadAdminData() {
+    if (!sb || !isCurrentUserAdmin()) return;
+    $("adminLoading").classList.remove("hidden");
+    $("adminContentList").innerHTML = "";
+
+    try {
+      const [examRes, practiceRes] = await Promise.all([
+        sb.from("exam_attempts").select("*").order("created_at", { ascending: false }).limit(500),
+        sb.from("practice_answers").select("*").order("created_at", { ascending: false }).limit(3000)
+      ]);
+
+      if (examRes.error) throw examRes.error;
+      if (practiceRes.error) throw practiceRes.error;
+
+      state.admin.examRows = examRes.data || [];
+      state.admin.practiceRows = practiceRes.data || [];
+      renderAdminDashboardData();
+    } catch (err) {
+      $("adminContentList").innerHTML = `
+        <div class="card empty-state">
+          <h3>Không tải được dữ liệu theo dõi</h3>
+          <p>${escapeHtml(err && err.message ? err.message : "Vui lòng kiểm tra kết nối và đăng nhập lại bằng email Admin đã xác thực.")}</p>
+        </div>
+      `;
+    } finally {
+      $("adminLoading").classList.add("hidden");
+    }
+  }
+
+  function renderAdminView() {
+    const authed = isCurrentUserAdmin();
+    $("adminAuthCard").classList.toggle("hidden", authed);
+    $("adminDashboard").classList.toggle("hidden", !authed);
+
+    if (authed) {
+      $("adminSignedInLabel").textContent = `Đang đăng nhập quyền chủ web: ${state.admin.user.email}`;
+      if (state.admin.examRows.length === 0 && state.admin.practiceRows.length === 0) {
+        loadAdminData();
+      } else {
+        renderAdminDashboardData();
+      }
+    }
+  }
+
+  function groupPracticeSessions(rows) {
+    const map = new Map();
+    rows.forEach((r) => {
+      const key = r.session_id;
+      if (!map.has(key)) {
+        map.set(key, {
+          sessionId: key,
+          participantName: r.participant_name,
+          latestAt: r.created_at,
+          byQuestion: new Map(),
+          rowIds: []
+        });
+      }
+      const sess = map.get(key);
+      sess.rowIds.push(r.id);
+      if (new Date(r.created_at) > new Date(sess.latestAt)) {
+        sess.latestAt = r.created_at;
+      }
+      // Keep the latest attempt per question in that session (rows are newest-first)
+      if (!sess.byQuestion.has(r.question_id)) {
+        sess.byQuestion.set(r.question_id, r);
+      }
+    });
+
+    return Array.from(map.values())
+      .map((sess) => {
+        const answers = Array.from(sess.byQuestion.values());
+        const correct = answers.filter((a) => a.is_correct).length;
+        const wrongItems = answers
+          .filter((a) => !a.is_correct)
+          .sort((a, b) => a.question_id - b.question_id);
+        return {
+          sessionId: sess.sessionId,
+          participantName: sess.participantName,
+          latestAt: sess.latestAt,
+          totalAnswered: answers.length,
+          correctCount: correct,
+          wrongCount: wrongItems.length,
+          accuracy: answers.length ? Math.round((correct / answers.length) * 100) : 0,
+          wrongItems
+        };
+      })
+      .sort((a, b) => new Date(b.latestAt) - new Date(a.latestAt));
+  }
+
+  function renderWrongQuestionDetailCard(qid, chosenArr) {
+    const q = QUESTION_MAP.get(Number(qid));
+    if (!q) {
+      return `<div class="wrong-q-box"><strong>Câu #${qid}</strong> (Không tìm thấy nội dung câu hỏi)</div>`;
+    }
+    const chosen = Array.isArray(chosenArr) ? chosenArr : [];
+    const chosenStr = chosen.length ? chosen.join(", ") : "Chưa chọn / Bỏ trống";
+    const correctStr = q.answers.join(", ");
+
+    const optsHtml = q.options
+      .map((opt) => {
+        const isPicked = chosen.includes(opt.key);
+        const isRight = q.answers.includes(opt.key);
+        let cls = "wq-opt";
+        let tag = "";
+        if (isPicked && !isRight) {
+          cls += " picked-wrong";
+          tag = " ← Họ đã chọn (Sai)";
+        } else if (isRight && isPicked) {
+          cls += " right-ans";
+          tag = " ← Đúng (Họ có chọn)";
+        } else if (isRight) {
+          cls += " right-ans";
+          tag = " ← Đáp án đúng";
+        }
+        return `<div class="${cls}"><strong>${opt.key}.</strong> ${escapeHtml(opt.text)}<span>${tag}</span></div>`;
+      })
+      .join("");
+
+    return `
+      <div class="wrong-q-box">
+        <div class="wrong-q-head">
+          <div class="meta-badges">
+            <span class="badge badge-num">Câu #${q.id}</span>
+            <span class="badge badge-topic">${escapeHtml(q.topic)}</span>
+            <span class="badge badge-type">${q.type === "multiple" ? "Nhiều đáp án" : q.type === "truefalse" ? "Đúng / Sai" : "1 đáp án"}</span>
+          </div>
+        </div>
+        <p class="wrong-q-title">${q.id}. ${escapeHtml(q.question)}</p>
+        <div class="wrong-q-options">${optsHtml}</div>
+        <div class="wrong-q-compare">
+          <span style="color:var(--wrong)"><strong>Họ chọn:</strong> ${escapeHtml(chosenStr)}</span>
+          <span style="color:var(--correct)"><strong>Đáp án đúng:</strong> ${escapeHtml(correctStr)}</span>
+        </div>
+        <p class="wrong-q-exp"><strong>Giải thích:</strong> ${escapeHtml(q.explanation)}</p>
+      </div>
+    `;
+  }
+
+  function renderAdminDashboardData() {
+    const exams = state.admin.examRows;
+    const practiceSessions = groupPracticeSessions(state.admin.practiceRows);
+    const search = state.admin.search.trim().toLowerCase();
+
+    // Update KPIs
+    $("kpiExamCount").textContent = String(exams.length);
+    $("kpiPracticeSessions").textContent = String(practiceSessions.length);
+    const avgScore = exams.length
+      ? Math.round(exams.reduce((acc, r) => acc + Number(r.score_percent || 0), 0) / exams.length)
+      : 0;
+    $("kpiAvgScore").textContent = `${avgScore}%`;
+
+    const examWrongTotal = exams.reduce((acc, r) => acc + Number(r.wrong_count || 0), 0);
+    const pracWrongTotal = practiceSessions.reduce((acc, s) => acc + s.wrongCount, 0);
+    $("kpiTotalWrong").textContent = String(examWrongTotal + pracWrongTotal);
+
+    const container = $("adminContentList");
+    container.innerHTML = "";
+
+    if (state.admin.activeTab === "exams") {
+      const filtered = exams.filter((row) => {
+        if (!search) return true;
+        return (
+          row.participant_name.toLowerCase().includes(search) ||
+          String(row.topic_filter || "").toLowerCase().includes(search)
+        );
+      });
+
+      if (filtered.length === 0) {
+        container.innerHTML = `<div class="card empty-state"><p>Chưa có lượt thi thử nào được ghi nhận.</p></div>`;
+        return;
+      }
+
+      filtered.forEach((row) => {
+        const key = `exam-${row.id}`;
+        const isExpanded = Boolean(state.admin.expandedKeys[key]);
+        const wrongList = Array.isArray(row.wrong_details) ? row.wrong_details : [];
+        const score10 = ((Number(row.correct_count) / Number(row.total_questions || 1)) * 10).toFixed(2);
+
+        const card = document.createElement("article");
+        card.className = "card attempt-card";
+
+        const drawerHtml = isExpanded
+          ? wrongList.length > 0
+            ? `<div class="wrong-drawer">${wrongList.map((w) => renderWrongQuestionDetailCard(w.qid, w.chosen)).join("")}</div>`
+            : `<div class="wrong-drawer"><p style="margin:0;color:var(--correct);font-weight:700">🎉 Người này làm đúng tuyệt đối 100%, không sai câu nào!</p></div>`
+          : "";
+
+        card.innerHTML = `
+          <div class="attempt-top">
+            <div>
+              <h3 class="attempt-user">👤 ${escapeHtml(row.participant_name)}</h3>
+              <div class="attempt-meta">
+                <span>🕒 ${escapeHtml(formatDateTime(row.created_at))}</span>
+                <span>📚 Chủ đề: <strong>${escapeHtml(row.topic_filter === "all" ? "Tất cả" : row.topic_filter)}</strong></span>
+                <span>⏱ ${formatTime(row.duration_seconds)}</span>
+              </div>
+            </div>
+            <div class="attempt-actions">
+              <span class="badge badge-sync">Đúng ${row.correct_count}/${row.total_questions} (${Math.round(Number(row.score_percent))}% · ${score10}đ)</span>
+              <span class="badge badge-wrong-pill">Sai ${row.wrong_count} câu</span>
+              <button type="button" class="btn-secondary btn-toggle-drawer" data-key="${key}">
+                ${isExpanded ? "▲ Ẩn chi tiết" : `▼ Xem câu sai (${wrongList.length})`}
+              </button>
+              <button type="button" class="btn-outline-danger btn-del-exam" data-id="${row.id}">Xóa</button>
+            </div>
+          </div>
+          ${drawerHtml}
+        `;
+
+        card.querySelector(".btn-toggle-drawer").addEventListener("click", () => {
+          state.admin.expandedKeys[key] = !state.admin.expandedKeys[key];
+          renderAdminDashboardData();
+        });
+
+        card.querySelector(".btn-del-exam").addEventListener("click", async () => {
+          if (!confirm(`Xóa lượt thi của "${row.participant_name}"?`)) return;
+          const { error } = await sb.from("exam_attempts").delete().eq("id", row.id);
+          if (!error) {
+            state.admin.examRows = state.admin.examRows.filter((x) => x.id !== row.id);
+            renderAdminDashboardData();
+          }
+        });
+
+        container.appendChild(card);
+      });
+    } else if (state.admin.activeTab === "practice") {
+      const filtered = practiceSessions.filter((s) => {
+        if (!search) return true;
+        return s.participantName.toLowerCase().includes(search);
+      });
+
+      if (filtered.length === 0) {
+        container.innerHTML = `<div class="card empty-state"><p>Chưa có phiên luyện tập nào được ghi nhận.</p></div>`;
+        return;
+      }
+
+      filtered.forEach((sess) => {
+        const key = `prac-${sess.sessionId}`;
+        const isExpanded = Boolean(state.admin.expandedKeys[key]);
+
+        const drawerHtml = isExpanded
+          ? sess.wrongItems.length > 0
+            ? `<div class="wrong-drawer">${sess.wrongItems.map((w) => renderWrongQuestionDetailCard(w.question_id, w.chosen)).join("")}</div>`
+            : `<div class="wrong-drawer"><p style="margin:0;color:var(--correct);font-weight:700">🎉 Chưa làm sai câu nào trong phiên này!</p></div>`
+          : "";
+
+        const card = document.createElement("article");
+        card.className = "card attempt-card";
+        card.innerHTML = `
+          <div class="attempt-top">
+            <div>
+              <h3 class="attempt-user">👤 ${escapeHtml(sess.participantName)}</h3>
+              <div class="attempt-meta">
+                <span>🕒 Hoạt động gần nhất: ${escapeHtml(formatDateTime(sess.latestAt))}</span>
+                <span>📝 Đã luyện: <strong>${sess.totalAnswered} câu</strong></span>
+              </div>
+            </div>
+            <div class="attempt-actions">
+              <span class="badge badge-sync">Đúng ${sess.correctCount} (${sess.accuracy}%)</span>
+              <span class="badge badge-wrong-pill">Sai ${sess.wrongCount} câu</span>
+              <button type="button" class="btn-secondary btn-toggle-drawer" data-key="${key}">
+                ${isExpanded ? "▲ Ẩn chi tiết" : `▼ Xem câu sai (${sess.wrongCount})`}
+              </button>
+              <button type="button" class="btn-outline-danger btn-del-sess" data-sid="${sess.sessionId}">Xóa</button>
+            </div>
+          </div>
+          ${drawerHtml}
+        `;
+
+        card.querySelector(".btn-toggle-drawer").addEventListener("click", () => {
+          state.admin.expandedKeys[key] = !state.admin.expandedKeys[key];
+          renderAdminDashboardData();
+        });
+
+        card.querySelector(".btn-del-sess").addEventListener("click", async () => {
+          if (!confirm(`Xóa toàn bộ lịch sử luyện tập trong phiên này của "${sess.participantName}"?`)) return;
+          const { error } = await sb.from("practice_answers").delete().eq("session_id", sess.sessionId);
+          if (!error) {
+            state.admin.practiceRows = state.admin.practiceRows.filter((x) => x.session_id !== sess.sessionId);
+            renderAdminDashboardData();
+          }
+        });
+
+        container.appendChild(card);
+      });
+    } else {
+      // Top wrong questions aggregated across BOTH exams and practice
+      const agg = new Map();
+      const addWrong = (qid, participantName, chosen) => {
+        const idNum = Number(qid);
+        if (!agg.has(idNum)) {
+          agg.set(idNum, { qid: idNum, count: 0, people: new Set(), sampleChoices: [] });
+        }
+        const entry = agg.get(idNum);
+        entry.count++;
+        if (participantName) entry.people.add(participantName);
+        if (Array.isArray(chosen) && chosen.length) {
+          entry.sampleChoices.push(chosen.join(","));
+        }
+      };
+
+      exams.forEach((row) => {
+        (row.wrong_details || []).forEach((w) => addWrong(w.qid, row.participant_name, w.chosen));
+      });
+      practiceSessions.forEach((sess) => {
+        sess.wrongItems.forEach((w) => addWrong(w.question_id, sess.participantName, w.chosen));
+      });
+
+      const ranked = Array.from(agg.values())
+        .sort((a, b) => b.count - a.count)
+        .filter((item) => {
+          if (!search) return true;
+          const q = QUESTION_MAP.get(item.qid);
+          const hay = [
+            String(item.qid),
+            q ? q.question : "",
+            q ? q.topic : "",
+            Array.from(item.people).join(" ")
+          ]
+            .join(" ")
+            .toLowerCase();
+          return hay.includes(search);
+        });
+
+      if (ranked.length === 0) {
+        container.innerHTML = `<div class="card empty-state"><p>Chưa có dữ liệu câu trả lời sai nào.</p></div>`;
+        return;
+      }
+
+      ranked.forEach((item) => {
+        const q = QUESTION_MAP.get(item.qid);
+        if (!q) return;
+        const peopleList = Array.from(item.people).slice(0, 10).join(", ");
+        const card = document.createElement("article");
+        card.className = "card attempt-card";
+        card.innerHTML = `
+          <div class="attempt-top" style="margin-bottom:10px">
+            <div class="meta-badges">
+              <span class="badge badge-wrong-pill">Sai ${item.count} lượt</span>
+              <span class="badge badge-num">Câu #${q.id}</span>
+              <span class="badge badge-topic">${escapeHtml(q.topic)}</span>
+            </div>
+            <span class="attempt-meta">Người làm sai: <strong>${escapeHtml(peopleList)}</strong></span>
+          </div>
+          <p class="wrong-q-title">${q.id}. ${escapeHtml(q.question)}</p>
+          <div class="wrong-q-options">
+            ${q.options
+              .map((opt) => {
+                const isRight = q.answers.includes(opt.key);
+                return `<div class="wq-opt ${isRight ? "right-ans" : ""}"><strong>${opt.key}.</strong> ${escapeHtml(opt.text)}${isRight ? " ← Đáp án đúng" : ""}</div>`;
+              })
+              .join("")}
+          </div>
+          <p class="wrong-q-exp"><strong>Giải thích:</strong> ${escapeHtml(q.explanation)}</p>
+        `;
+        container.appendChild(card);
+      });
+    }
+  }
+
+  function exportAdminCsv() {
+    const exams = state.admin.examRows;
+    const practiceSessions = groupPracticeSessions(state.admin.practiceRows);
+    const lines = [
+      ["Che do", "Ho ten", "Thoi gian", "Tong cau", "Dung", "Sai", "Ty le (%)", "Danh sach cau sai (ID: Chon)"].join(",")
+    ];
+
+    const csvCell = (v) => `"${String(v ?? "").replace(/"/g, '""')}"`;
+
+    exams.forEach((r) => {
+      const wrongStr = (r.wrong_details || [])
+        .map((w) => `#${w.qid}(chon:${(w.chosen || []).join("+") || "trong"})`)
+        .join("; ");
+      lines.push(
+        [
+          csvCell("Thi thu"),
+          csvCell(r.participant_name),
+          csvCell(formatDateTime(r.created_at)),
+          r.total_questions,
+          r.correct_count,
+          r.wrong_count,
+          r.score_percent,
+          csvCell(wrongStr)
+        ].join(",")
+      );
+    });
+
+    practiceSessions.forEach((s) => {
+      const wrongStr = s.wrongItems
+        .map((w) => `#${w.question_id}(chon:${(w.chosen || []).join("+") || "trong"})`)
+        .join("; ");
+      lines.push(
+        [
+          csvCell("Luyen tap"),
+          csvCell(s.participantName),
+          csvCell(formatDateTime(s.latestAt)),
+          s.totalAnswered,
+          s.correctCount,
+          s.wrongCount,
+          s.accuracy,
+          csvCell(wrongStr)
+        ].join(",")
+      );
+    });
+
+    const blob = new Blob(["\uFEFF" + lines.join("\n")], { type: "text/csv;charset=utf-8;" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `theo-doi-ket-qua-mien-dich-hoc-${new Date().toISOString().slice(0, 10)}.csv`;
+    a.click();
+    URL.revokeObjectURL(url);
+  }
+
+  // ==================== MODE SWITCHING ====================
+  function switchMode(mode) {
+    state.mode = mode;
+    const isPractice = mode === "practice";
+    const isExam = mode === "exam";
+    const isAdmin = mode === "admin";
+
+    $("btnModePractice").classList.toggle("active", isPractice);
+    $("btnModePractice").setAttribute("aria-selected", String(isPractice));
+    $("btnModeExam").classList.toggle("active", isExam);
+    $("btnModeExam").setAttribute("aria-selected", String(isExam));
+    $("btnModeAdmin").classList.toggle("active", isAdmin);
+    $("btnModeAdmin").setAttribute("aria-selected", String(isAdmin));
+
+    $("practiceControls").classList.toggle("hidden", !isPractice);
+    $("practiceView").classList.toggle("hidden", !isPractice);
+    $("examView").classList.toggle("hidden", !isExam);
+    $("adminView").classList.toggle("hidden", !isAdmin);
+
+    if (isAdmin) {
+      closeNameGate();
+      renderAdminView();
+    } else {
+      ensureParticipantName();
+      if (isPractice) {
+        renderPractice();
+      } else if (!state.exam) {
+        $("examSetupCard").classList.remove("hidden");
+        $("examActiveWrap").classList.add("hidden");
+        $("examResultWrap").classList.add("hidden");
+      }
+    }
   }
 
   // ==================== EVENTS ====================
   function bindEvents() {
+    // Name gate form
+    $("nameGateForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const val = $("participantNameInput").value.trim();
+      if (!val) {
+        $("nameGateError").textContent = "Vui lòng nhập tên của bạn trước khi bắt đầu.";
+        $("nameGateError").classList.remove("hidden");
+        return;
+      }
+      if (val !== state.participantName) {
+        state.participantName = val;
+        state.sessionId = generateUuid();
+      }
+      saveState();
+      updateParticipantUI();
+      closeNameGate();
+    });
+
+    $("btnGateOpenAdmin").addEventListener("click", () => {
+      closeNameGate();
+      switchMode("admin");
+    });
+
+    $("btnParticipantPill").addEventListener("click", () => openNameGate(true));
+
+    // Mode tabs
     $("btnModePractice").addEventListener("click", () => switchMode("practice"));
     $("btnModeExam").addEventListener("click", () => switchMode("exam"));
+    $("btnModeAdmin").addEventListener("click", () => switchMode("admin"));
 
+    // Theme & reset
     $("btnTheme").addEventListener("click", () => {
       state.theme = state.theme === "dark" ? "light" : "dark";
       applyTheme();
@@ -5361,11 +6511,13 @@ window.QUIZ_PART_4 = [
       if (confirm("Đặt lại toàn bộ tiến độ luyện tập (các câu đã trả lời và đánh dấu)?")) {
         state.progress = {};
         state.bookmarks = {};
+        state.sessionId = generateUuid();
         saveState();
         renderPractice();
       }
     });
 
+    // Practice filters
     $("searchInput").addEventListener("input", (e) => {
       state.search = e.target.value;
       renderPractice();
@@ -5405,12 +6557,8 @@ window.QUIZ_PART_4 = [
     $("btnPrev").addEventListener("click", () => navigatePractice(-1));
     $("btnNext").addEventListener("click", () => navigatePractice(1));
 
-    $("btnToggleNavMobile").addEventListener("click", () => {
-      $("navSidebar").classList.toggle("open");
-    });
-    $("btnCloseNavMobile").addEventListener("click", () => {
-      $("navSidebar").classList.remove("open");
-    });
+    $("btnToggleNavMobile").addEventListener("click", () => $("navSidebar").classList.toggle("open"));
+    $("btnCloseNavMobile").addEventListener("click", () => $("navSidebar").classList.remove("open"));
 
     // Exam events
     $("btnStartExam").addEventListener("click", startExam);
@@ -5453,8 +6601,49 @@ window.QUIZ_PART_4 = [
       });
     });
 
+    // Admin Auth & Dashboard events
+    $("tabAuthLogin").addEventListener("click", () => setAdminAuthTab("login"));
+    $("tabAuthSignup").addEventListener("click", () => setAdminAuthTab("signup"));
+    $("tabAuthOtp").addEventListener("click", () => setAdminAuthTab("otp"));
+    $("adminPasswordForm").addEventListener("submit", handleAdminAuthSubmit);
+    $("adminOtpVerifyForm").addEventListener("submit", handleAdminOtpVerify);
+    $("btnAdminLogout").addEventListener("click", handleAdminLogout);
+    $("btnAdminRefresh").addEventListener("click", loadAdminData);
+    $("btnAdminExportCsv").addEventListener("click", exportAdminCsv);
+
+    $("adminSearchInput").addEventListener("input", (e) => {
+      state.admin.search = e.target.value;
+      renderAdminDashboardData();
+    });
+
+    document.querySelectorAll("[data-admin-tab]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        state.admin.activeTab = btn.getAttribute("data-admin-tab");
+        document.querySelectorAll("[data-admin-tab]").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        renderAdminDashboardData();
+      });
+    });
+
+    // Auth state listener (handles Magic Link / confirmation redirect cleanly)
+    if (sb) {
+      sb.auth.onAuthStateChange((_event, session) => {
+        state.admin.user = session && session.user ? session.user : null;
+        $("adminDot").classList.toggle("hidden", !isCurrentUserAdmin());
+        if (isCurrentUserAdmin() && (window.location.hash.includes("access_token") || state.mode === "admin")) {
+          if (window.location.hash.includes("access_token")) {
+            history.replaceState(null, "", window.location.pathname + window.location.search);
+            switchMode("admin");
+          } else {
+            renderAdminView();
+          }
+        }
+      });
+    }
+
     // Keyboard shortcuts in Practice Mode
     document.addEventListener("keydown", (e) => {
+      if (!$("nameGateModal").classList.contains("hidden")) return;
       if (state.mode !== "practice") return;
       const tag = document.activeElement && document.activeElement.tagName;
       if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT") return;
@@ -5482,18 +6671,27 @@ window.QUIZ_PART_4 = [
     });
   }
 
-  function init() {
+  async function init() {
     loadState();
     applyTheme();
+    updateParticipantUI();
     $("toggleHintCount").checked = state.showHintCount;
     populateTopicSelects();
     bindEvents();
+    setAdminAuthTab("login");
     renderPractice();
+    await refreshAdminSession();
+
+    if (window.location.hash.includes("access_token") && isCurrentUserAdmin()) {
+      switchMode("admin");
+    } else if (!state.participantName) {
+      openNameGate(false);
+    }
   }
 
   init();
 })();
 
-</script>
+  </script>
 </body>
 </html>
