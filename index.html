@@ -161,9 +161,14 @@ button, input, select {
   box-shadow: 0 0 0 3px var(--primary-soft);
 }
 
-.modal-submit {
-  width: 100%;
+.modal-btn-row {
+  display: flex;
+  gap: 10px;
   margin-top: 6px;
+}
+
+.modal-submit {
+  flex: 1;
 }
 
 .form-error {
@@ -307,6 +312,10 @@ button, input, select {
   font-size: 0.82rem;
   font-weight: 600;
   cursor: pointer;
+}
+
+#participantNameLabel {
+  min-width: 0;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -1396,7 +1405,10 @@ kbd {
           required
         />
         <p id="nameGateError" class="form-error hidden"></p>
-        <button type="submit" class="btn-primary btn-lg modal-submit">Bắt đầu làm bài</button>
+        <div class="modal-btn-row">
+          <button id="btnNameGateCancel" type="button" class="btn-secondary hidden">Hủy</button>
+          <button id="btnNameGateSubmit" type="submit" class="btn-primary btn-lg modal-submit">Bắt đầu làm bài</button>
+        </div>
       </form>
       <div class="modal-footer-link">
         <button id="btnGateOpenAdmin" type="button" class="link-btn">
@@ -1700,10 +1712,13 @@ kbd {
               </article>
             </section>
 
-            <aside class="card nav-sidebar">
+            <aside id="examNavSidebar" class="card nav-sidebar">
               <div class="nav-header">
-                <h3>Phiếu trả lời</h3>
-                <span id="examAnsweredSub" class="nav-sub">0 đã chọn</span>
+                <div>
+                  <h3>Phiếu trả lời</h3>
+                  <span id="examAnsweredSub" class="nav-sub">0 đã chọn</span>
+                </div>
+                <button id="btnCloseExamNavMobile" class="icon-btn mobile-only" aria-label="Đóng phiếu trả lời">✕</button>
               </div>
               <div id="examGrid" class="question-grid"></div>
             </aside>
@@ -4964,6 +4979,8 @@ window.QUIZ_PART_4 = [
   const SUPABASE_URL = "https://yxzhfileiuhtiwpowele.supabase.co";
   const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_fcMK1KEn3_4iYY2RQv3_kw_mQuH75xX";
   const ADMIN_EMAIL = "keynzenda@gmail.com";
+  const PUBLIC_SITE_URL = "https://keynzenda.github.io/trac-nghiem-mien-dich-hoc/";
+  const INITIAL_URL_HASH = window.location.hash || "";
 
   const sb =
     window.supabase && typeof window.supabase.createClient === "function"
@@ -5013,7 +5030,9 @@ window.QUIZ_PART_4 = [
       search: "",
       examRows: [],
       practiceRows: [],
-      expandedKeys: {}
+      expandedKeys: {},
+      isLoading: false,
+      hasLoaded: false
     }
   };
 
@@ -5100,8 +5119,13 @@ window.QUIZ_PART_4 = [
   function openNameGate(prefill = false) {
     const modal = $("nameGateModal");
     const input = $("participantNameInput");
+    const cancelBtn = $("btnNameGateCancel");
+    const submitBtn = $("btnNameGateSubmit");
+    const canCancel = Boolean(state.participantName.trim()) || state.mode === "admin";
     $("nameGateError").classList.add("hidden");
     input.value = prefill ? state.participantName : "";
+    cancelBtn.classList.toggle("hidden", !canCancel);
+    submitBtn.textContent = prefill && state.participantName.trim() ? "Lưu tên" : "Bắt đầu làm bài";
     modal.classList.remove("hidden");
     setTimeout(() => input.focus(), 50);
   }
@@ -5559,6 +5583,10 @@ window.QUIZ_PART_4 = [
     const order = $("examOrder").value;
 
     let pool = ALL_QUESTIONS.filter((q) => topic === "all" || q.topic === topic);
+    if (pool.length === 0) {
+      alert("Không có câu hỏi nào trong chủ đề đã chọn.");
+      return;
+    }
     if (order === "shuffle") pool = shuffleArray(pool);
     const selectedQuestions = pool.slice(0, Math.min(count, pool.length));
 
@@ -5904,6 +5932,13 @@ window.QUIZ_PART_4 = [
     }
   }
 
+  function getSafeRedirectUrl() {
+    if (window.location.protocol === "http:" || window.location.protocol === "https:") {
+      return window.location.origin + window.location.pathname;
+    }
+    return PUBLIC_SITE_URL;
+  }
+
   async function handleAdminAuthSubmit(e) {
     e.preventDefault();
     if (!sb) {
@@ -5927,11 +5962,12 @@ window.QUIZ_PART_4 = [
           showAdminMessage(`Đăng nhập thất bại: ${error.message}. Nếu là lần đầu sử dụng, hãy chọn tab "Tạo mật khẩu lần đầu".`, "error");
           return;
         }
+        $("adminPasswordInput").value = "";
         state.admin.user = data.user;
+        state.admin.hasLoaded = false;
         $("adminDot").classList.toggle("hidden", !isCurrentUserAdmin());
         showAdminMessage("", "info");
         renderAdminView();
-        loadAdminData();
       } else if (state.admin.authMode === "signup") {
         if (!password || password.length < 6) {
           showAdminMessage("Mật khẩu phải có ít nhất 6 ký tự.", "error");
@@ -5940,34 +5976,38 @@ window.QUIZ_PART_4 = [
         const { data, error } = await sb.auth.signUp({
           email,
           password,
-          options: {
-            emailRedirectTo: window.location.origin + window.location.pathname
-          }
+          options: { emailRedirectTo: getSafeRedirectUrl() }
         });
         if (error) {
           showAdminMessage(`Không thể tạo tài khoản: ${error.message}`, "error");
           return;
         }
+        if (data.user && Array.isArray(data.user.identities) && data.user.identities.length === 0) {
+          showAdminMessage(
+            `Tài khoản ${email} đã tồn tại. Hãy chuyển sang tab "Đăng nhập mật khẩu" hoặc "Mã OTP qua Email".`,
+            "info"
+          );
+          return;
+        }
+        $("adminPasswordInput").value = "";
         if (data.session && data.user) {
           state.admin.user = data.user;
+          state.admin.hasLoaded = false;
           $("adminDot").classList.toggle("hidden", !isCurrentUserAdmin());
           showAdminMessage("", "info");
           renderAdminView();
-          loadAdminData();
         } else {
           state.admin.pendingOtpType = "signup";
           $("adminOtpVerifyForm").classList.remove("hidden");
           showAdminMessage(
-            `Đã gửi email xác nhận tới ${email}. Hãy mở Gmail bấm link xác nhận HOẶC nhập mã số trong email vào ô bên dưới.`,
+            `Đã gửi email xác nhận tới ${email}. Hãy mở Gmail bấm link xác nhận (hoặc nhập mã số trong email nếu có).`,
             "success"
           );
         }
       } else {
         const { error } = await sb.auth.signInWithOtp({
           email,
-          options: {
-            emailRedirectTo: window.location.origin + window.location.pathname
-          }
+          options: { emailRedirectTo: getSafeRedirectUrl() }
         });
         if (error) {
           showAdminMessage(`Không gửi được mã OTP: ${error.message}`, "error");
@@ -5976,7 +6016,7 @@ window.QUIZ_PART_4 = [
         state.admin.pendingOtpType = "email";
         $("adminOtpVerifyForm").classList.remove("hidden");
         showAdminMessage(
-          `Đã gửi mã đăng nhập tới ${email}. Hãy mở Gmail nhập mã số vào ô bên dưới (hoặc bấm link trong email).`,
+          `Đã gửi link/mã đăng nhập tới ${email}. Hãy mở Gmail bấm link đăng nhập hoặc nhập mã số vào ô bên dưới.`,
           "success"
         );
       }
@@ -5990,38 +6030,64 @@ window.QUIZ_PART_4 = [
     if (!sb) return;
     const email = $("adminEmailInput").value.trim().toLowerCase();
     const token = $("adminOtpCodeInput").value.trim();
+    if (email !== ADMIN_EMAIL) {
+      showAdminMessage(`Chỉ tài khoản chủ trang web (${ADMIN_EMAIL}) mới có quyền truy cập.`, "error");
+      return;
+    }
     if (!token) return;
 
     showAdminMessage("Đang xác thực mã...", "info");
-    const { data, error } = await sb.auth.verifyOtp({
-      email,
-      token,
-      type: state.admin.pendingOtpType || "email"
-    });
-    if (error) {
-      showAdminMessage(`Mã không hợp lệ hoặc đã hết hạn: ${error.message}`, "error");
-      return;
+    try {
+      const { data, error } = await sb.auth.verifyOtp({
+        email,
+        token,
+        type: state.admin.pendingOtpType || "email"
+      });
+      if (error) {
+        showAdminMessage(`Mã không hợp lệ hoặc đã hết hạn: ${error.message}`, "error");
+        return;
+      }
+      $("adminOtpCodeInput").value = "";
+      $("adminPasswordInput").value = "";
+      state.admin.user = data.user;
+      state.admin.hasLoaded = false;
+      $("adminDot").classList.toggle("hidden", !isCurrentUserAdmin());
+      $("adminOtpVerifyForm").classList.add("hidden");
+      showAdminMessage("", "info");
+      renderAdminView();
+    } catch (err) {
+      showAdminMessage(`Lỗi xác thực: ${err && err.message ? err.message : err}`, "error");
     }
-    state.admin.user = data.user;
-    $("adminDot").classList.toggle("hidden", !isCurrentUserAdmin());
-    $("adminOtpVerifyForm").classList.add("hidden");
-    showAdminMessage("", "info");
-    renderAdminView();
-    loadAdminData();
   }
 
-  async function handleAdminLogout() {
-    if (!sb) return;
-    await sb.auth.signOut();
+  function clearAdminClientData() {
     state.admin.user = null;
     state.admin.examRows = [];
     state.admin.practiceRows = [];
+    state.admin.expandedKeys = {};
+    state.admin.search = "";
+    state.admin.hasLoaded = false;
+    $("adminContentList").innerHTML = "";
+    $("adminPasswordInput").value = "";
+    $("adminOtpCodeInput").value = "";
+    $("adminSearchInput").value = "";
     $("adminDot").classList.add("hidden");
-    renderAdminView();
+  }
+
+  async function handleAdminLogout() {
+    try {
+      if (sb) await sb.auth.signOut();
+    } catch (_) {
+      // ignore signOut network errors
+    } finally {
+      clearAdminClientData();
+      renderAdminView();
+    }
   }
 
   async function loadAdminData() {
-    if (!sb || !isCurrentUserAdmin()) return;
+    if (!sb || !isCurrentUserAdmin() || state.admin.isLoading) return;
+    state.admin.isLoading = true;
     $("adminLoading").classList.remove("hidden");
     $("adminContentList").innerHTML = "";
 
@@ -6036,6 +6102,7 @@ window.QUIZ_PART_4 = [
 
       state.admin.examRows = examRes.data || [];
       state.admin.practiceRows = practiceRes.data || [];
+      state.admin.hasLoaded = true;
       renderAdminDashboardData();
     } catch (err) {
       $("adminContentList").innerHTML = `
@@ -6045,6 +6112,7 @@ window.QUIZ_PART_4 = [
         </div>
       `;
     } finally {
+      state.admin.isLoading = false;
       $("adminLoading").classList.add("hidden");
     }
   }
@@ -6056,7 +6124,7 @@ window.QUIZ_PART_4 = [
 
     if (authed) {
       $("adminSignedInLabel").textContent = `Đang đăng nhập quyền chủ web: ${state.admin.user.email}`;
-      if (state.admin.examRows.length === 0 && state.admin.practiceRows.length === 0) {
+      if (!state.admin.hasLoaded) {
         loadAdminData();
       } else {
         renderAdminDashboardData();
@@ -6067,24 +6135,23 @@ window.QUIZ_PART_4 = [
   function groupPracticeSessions(rows) {
     const map = new Map();
     rows.forEach((r) => {
-      const key = r.session_id;
+      const key = String(r.session_id || "");
+      const qid = Number(r.question_id);
       if (!map.has(key)) {
         map.set(key, {
           sessionId: key,
-          participantName: r.participant_name,
+          participantName: String(r.participant_name || ""),
           latestAt: r.created_at,
-          byQuestion: new Map(),
-          rowIds: []
+          byQuestion: new Map()
         });
       }
       const sess = map.get(key);
-      sess.rowIds.push(r.id);
       if (new Date(r.created_at) > new Date(sess.latestAt)) {
         sess.latestAt = r.created_at;
       }
-      // Keep the latest attempt per question in that session (rows are newest-first)
-      if (!sess.byQuestion.has(r.question_id)) {
-        sess.byQuestion.set(r.question_id, r);
+      const prev = sess.byQuestion.get(qid);
+      if (!prev || new Date(r.created_at) >= new Date(prev.created_at)) {
+        sess.byQuestion.set(qid, r);
       }
     });
 
@@ -6094,7 +6161,7 @@ window.QUIZ_PART_4 = [
         const correct = answers.filter((a) => a.is_correct).length;
         const wrongItems = answers
           .filter((a) => !a.is_correct)
-          .sort((a, b) => a.question_id - b.question_id);
+          .sort((a, b) => Number(a.question_id) - Number(b.question_id));
         return {
           sessionId: sess.sessionId,
           participantName: sess.participantName,
@@ -6112,7 +6179,7 @@ window.QUIZ_PART_4 = [
   function renderWrongQuestionDetailCard(qid, chosenArr) {
     const q = QUESTION_MAP.get(Number(qid));
     if (!q) {
-      return `<div class="wrong-q-box"><strong>Câu #${qid}</strong> (Không tìm thấy nội dung câu hỏi)</div>`;
+      return `<div class="wrong-q-box"><strong>Câu #${escapeHtml(qid)}</strong> (Không tìm thấy nội dung câu hỏi)</div>`;
     }
     const chosen = Array.isArray(chosenArr) ? chosenArr : [];
     const chosenStr = chosen.length ? chosen.join(", ") : "Chưa chọn / Bỏ trống";
@@ -6181,21 +6248,27 @@ window.QUIZ_PART_4 = [
     if (state.admin.activeTab === "exams") {
       const filtered = exams.filter((row) => {
         if (!search) return true;
+        const wrongIds = Array.isArray(row.wrong_details)
+          ? row.wrong_details.map((w) => (w && typeof w === "object" ? `#${w.qid} câu ${w.qid}` : "")).join(" ")
+          : "";
         return (
-          row.participant_name.toLowerCase().includes(search) ||
-          String(row.topic_filter || "").toLowerCase().includes(search)
+          String(row.participant_name || "").toLowerCase().includes(search) ||
+          String(row.topic_filter || "").toLowerCase().includes(search) ||
+          wrongIds.toLowerCase().includes(search)
         );
       });
 
       if (filtered.length === 0) {
-        container.innerHTML = `<div class="card empty-state"><p>Chưa có lượt thi thử nào được ghi nhận.</p></div>`;
+        container.innerHTML = `<div class="card empty-state"><p>${search ? "Không tìm thấy lượt thi thử nào khớp với từ khóa lọc." : "Chưa có lượt thi thử nào được ghi nhận."}</p></div>`;
         return;
       }
 
       filtered.forEach((row) => {
         const key = `exam-${row.id}`;
         const isExpanded = Boolean(state.admin.expandedKeys[key]);
-        const wrongList = Array.isArray(row.wrong_details) ? row.wrong_details : [];
+        const wrongList = Array.isArray(row.wrong_details)
+          ? row.wrong_details.filter((w) => w && typeof w === "object" && w.qid != null)
+          : [];
         const score10 = ((Number(row.correct_count) / Number(row.total_questions || 1)) * 10).toFixed(2);
 
         const card = document.createElement("article");
@@ -6220,10 +6293,10 @@ window.QUIZ_PART_4 = [
             <div class="attempt-actions">
               <span class="badge badge-sync">Đúng ${row.correct_count}/${row.total_questions} (${Math.round(Number(row.score_percent))}% · ${score10}đ)</span>
               <span class="badge badge-wrong-pill">Sai ${row.wrong_count} câu</span>
-              <button type="button" class="btn-secondary btn-toggle-drawer" data-key="${key}">
+              <button type="button" class="btn-secondary btn-toggle-drawer">
                 ${isExpanded ? "▲ Ẩn chi tiết" : `▼ Xem câu sai (${wrongList.length})`}
               </button>
-              <button type="button" class="btn-outline-danger btn-del-exam" data-id="${row.id}">Xóa</button>
+              <button type="button" class="btn-outline-danger btn-del-exam">Xóa</button>
             </div>
           </div>
           ${drawerHtml}
@@ -6236,10 +6309,16 @@ window.QUIZ_PART_4 = [
 
         card.querySelector(".btn-del-exam").addEventListener("click", async () => {
           if (!confirm(`Xóa lượt thi của "${row.participant_name}"?`)) return;
-          const { error } = await sb.from("exam_attempts").delete().eq("id", row.id);
-          if (!error) {
+          try {
+            const { error } = await sb.from("exam_attempts").delete().eq("id", row.id);
+            if (error) {
+              alert(`Không thể xóa lượt thi: ${error.message}`);
+              return;
+            }
             state.admin.examRows = state.admin.examRows.filter((x) => x.id !== row.id);
             renderAdminDashboardData();
+          } catch (err) {
+            alert(`Lỗi khi xóa: ${err && err.message ? err.message : err}`);
           }
         });
 
@@ -6248,11 +6327,15 @@ window.QUIZ_PART_4 = [
     } else if (state.admin.activeTab === "practice") {
       const filtered = practiceSessions.filter((s) => {
         if (!search) return true;
-        return s.participantName.toLowerCase().includes(search);
+        const wrongIds = s.wrongItems.map((w) => `#${w.question_id} câu ${w.question_id}`).join(" ");
+        return (
+          String(s.participantName || "").toLowerCase().includes(search) ||
+          wrongIds.toLowerCase().includes(search)
+        );
       });
 
       if (filtered.length === 0) {
-        container.innerHTML = `<div class="card empty-state"><p>Chưa có phiên luyện tập nào được ghi nhận.</p></div>`;
+        container.innerHTML = `<div class="card empty-state"><p>${search ? "Không tìm thấy phiên luyện tập nào khớp với từ khóa lọc." : "Chưa có phiên luyện tập nào được ghi nhận."}</p></div>`;
         return;
       }
 
@@ -6280,10 +6363,10 @@ window.QUIZ_PART_4 = [
             <div class="attempt-actions">
               <span class="badge badge-sync">Đúng ${sess.correctCount} (${sess.accuracy}%)</span>
               <span class="badge badge-wrong-pill">Sai ${sess.wrongCount} câu</span>
-              <button type="button" class="btn-secondary btn-toggle-drawer" data-key="${key}">
+              <button type="button" class="btn-secondary btn-toggle-drawer">
                 ${isExpanded ? "▲ Ẩn chi tiết" : `▼ Xem câu sai (${sess.wrongCount})`}
               </button>
-              <button type="button" class="btn-outline-danger btn-del-sess" data-sid="${sess.sessionId}">Xóa</button>
+              <button type="button" class="btn-outline-danger btn-del-sess">Xóa</button>
             </div>
           </div>
           ${drawerHtml}
@@ -6296,45 +6379,54 @@ window.QUIZ_PART_4 = [
 
         card.querySelector(".btn-del-sess").addEventListener("click", async () => {
           if (!confirm(`Xóa toàn bộ lịch sử luyện tập trong phiên này của "${sess.participantName}"?`)) return;
-          const { error } = await sb.from("practice_answers").delete().eq("session_id", sess.sessionId);
-          if (!error) {
+          try {
+            const { error } = await sb.from("practice_answers").delete().eq("session_id", sess.sessionId);
+            if (error) {
+              alert(`Không thể xóa phiên luyện tập: ${error.message}`);
+              return;
+            }
             state.admin.practiceRows = state.admin.practiceRows.filter((x) => x.session_id !== sess.sessionId);
             renderAdminDashboardData();
+          } catch (err) {
+            alert(`Lỗi khi xóa: ${err && err.message ? err.message : err}`);
           }
         });
 
         container.appendChild(card);
       });
     } else {
-      // Top wrong questions aggregated across BOTH exams and practice
       const agg = new Map();
-      const addWrong = (qid, participantName, chosen) => {
+      const addWrong = (qid, participantName) => {
         const idNum = Number(qid);
+        if (!Number.isInteger(idNum) || !QUESTION_MAP.has(idNum)) return;
         if (!agg.has(idNum)) {
-          agg.set(idNum, { qid: idNum, count: 0, people: new Set(), sampleChoices: [] });
+          agg.set(idNum, { qid: idNum, count: 0, people: new Set() });
         }
         const entry = agg.get(idNum);
         entry.count++;
         if (participantName) entry.people.add(participantName);
-        if (Array.isArray(chosen) && chosen.length) {
-          entry.sampleChoices.push(chosen.join(","));
-        }
       };
 
       exams.forEach((row) => {
-        (row.wrong_details || []).forEach((w) => addWrong(w.qid, row.participant_name, w.chosen));
+        if (!Array.isArray(row.wrong_details)) return;
+        row.wrong_details.forEach((w) => {
+          if (w && typeof w === "object" && w.qid != null) {
+            addWrong(w.qid, row.participant_name);
+          }
+        });
       });
       practiceSessions.forEach((sess) => {
-        sess.wrongItems.forEach((w) => addWrong(w.question_id, sess.participantName, w.chosen));
+        sess.wrongItems.forEach((w) => addWrong(w.question_id, sess.participantName));
       });
 
       const ranked = Array.from(agg.values())
-        .sort((a, b) => b.count - a.count)
+        .sort((a, b) => (b.count - a.count) || (a.qid - b.qid))
         .filter((item) => {
           if (!search) return true;
           const q = QUESTION_MAP.get(item.qid);
           const hay = [
             String(item.qid),
+            `câu ${item.qid}`,
             q ? q.question : "",
             q ? q.topic : "",
             Array.from(item.people).join(" ")
@@ -6345,14 +6437,18 @@ window.QUIZ_PART_4 = [
         });
 
       if (ranked.length === 0) {
-        container.innerHTML = `<div class="card empty-state"><p>Chưa có dữ liệu câu trả lời sai nào.</p></div>`;
+        container.innerHTML = `<div class="card empty-state"><p>${search ? "Không tìm thấy câu sai nào khớp với từ khóa lọc." : "Chưa có dữ liệu câu trả lời sai nào."}</p></div>`;
         return;
       }
 
       ranked.forEach((item) => {
         const q = QUESTION_MAP.get(item.qid);
         if (!q) return;
-        const peopleList = Array.from(item.people).slice(0, 10).join(", ");
+        const allPeople = Array.from(item.people);
+        const peopleList =
+          allPeople.length > 10
+            ? `${allPeople.slice(0, 10).join(", ")} (+${allPeople.length - 10} người khác)`
+            : allPeople.join(", ");
         const card = document.createElement("article");
         card.className = "card attempt-card";
         card.innerHTML = `
@@ -6383,25 +6479,36 @@ window.QUIZ_PART_4 = [
   function exportAdminCsv() {
     const exams = state.admin.examRows;
     const practiceSessions = groupPracticeSessions(state.admin.practiceRows);
+    if (exams.length === 0 && practiceSessions.length === 0) {
+      alert("Chưa có dữ liệu làm bài nào để xuất CSV.");
+      return;
+    }
+
+    const csvCell = (v) => {
+      let s = String(v ?? "");
+      if (/^[=+\-@\t\r]/.test(s)) s = "'" + s;
+      return `"${s.replace(/"/g, '""')}"`;
+    };
+
     const lines = [
-      ["Che do", "Ho ten", "Thoi gian", "Tong cau", "Dung", "Sai", "Ty le (%)", "Danh sach cau sai (ID: Chon)"].join(",")
+      ["Chế độ", "Họ tên", "Thời gian", "Tổng câu", "Đúng", "Sai", "Tỷ lệ (%)", "Danh sách câu sai (ID: Chọn)"].map(csvCell).join(",")
     ];
 
-    const csvCell = (v) => `"${String(v ?? "").replace(/"/g, '""')}"`;
-
     exams.forEach((r) => {
-      const wrongStr = (r.wrong_details || [])
-        .map((w) => `#${w.qid}(chon:${(w.chosen || []).join("+") || "trong"})`)
+      const wrongList = Array.isArray(r.wrong_details) ? r.wrong_details : [];
+      const wrongStr = wrongList
+        .filter((w) => w && typeof w === "object" && w.qid != null)
+        .map((w) => `#${w.qid}(chọn:${Array.isArray(w.chosen) && w.chosen.length ? w.chosen.join("+") : "trống"})`)
         .join("; ");
       lines.push(
         [
-          csvCell("Thi thu"),
+          csvCell("Thi thử"),
           csvCell(r.participant_name),
           csvCell(formatDateTime(r.created_at)),
-          r.total_questions,
-          r.correct_count,
-          r.wrong_count,
-          r.score_percent,
+          csvCell(r.total_questions),
+          csvCell(r.correct_count),
+          csvCell(r.wrong_count),
+          csvCell(r.score_percent),
           csvCell(wrongStr)
         ].join(",")
       );
@@ -6409,29 +6516,31 @@ window.QUIZ_PART_4 = [
 
     practiceSessions.forEach((s) => {
       const wrongStr = s.wrongItems
-        .map((w) => `#${w.question_id}(chon:${(w.chosen || []).join("+") || "trong"})`)
+        .map((w) => `#${w.question_id}(chọn:${Array.isArray(w.chosen) && w.chosen.length ? w.chosen.join("+") : "trống"})`)
         .join("; ");
       lines.push(
         [
-          csvCell("Luyen tap"),
+          csvCell("Luyện tập"),
           csvCell(s.participantName),
           csvCell(formatDateTime(s.latestAt)),
-          s.totalAnswered,
-          s.correctCount,
-          s.wrongCount,
-          s.accuracy,
+          csvCell(s.totalAnswered),
+          csvCell(s.correctCount),
+          csvCell(s.wrongCount),
+          csvCell(s.accuracy),
           csvCell(wrongStr)
         ].join(",")
       );
     });
 
-    const blob = new Blob(["\uFEFF" + lines.join("\n")], { type: "text/csv;charset=utf-8;" });
+    const now = new Date();
+    const localDate = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
+    const blob = new Blob(["\uFEFF" + lines.join("\r\n")], { type: "text/csv;charset=utf-8;" });
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
     a.href = url;
-    a.download = `theo-doi-ket-qua-mien-dich-hoc-${new Date().toISOString().slice(0, 10)}.csv`;
+    a.download = `theo-doi-ket-qua-mien-dich-hoc-${localDate}.csv`;
     a.click();
-    URL.revokeObjectURL(url);
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
   }
 
   // ==================== MODE SWITCHING ====================
@@ -6486,6 +6595,12 @@ window.QUIZ_PART_4 = [
       saveState();
       updateParticipantUI();
       closeNameGate();
+    });
+
+    $("btnNameGateCancel").addEventListener("click", () => {
+      if (state.participantName.trim() || state.mode === "admin") {
+        closeNameGate();
+      }
     });
 
     $("btnGateOpenAdmin").addEventListener("click", () => {
@@ -6557,8 +6672,15 @@ window.QUIZ_PART_4 = [
     $("btnPrev").addEventListener("click", () => navigatePractice(-1));
     $("btnNext").addEventListener("click", () => navigatePractice(1));
 
-    $("btnToggleNavMobile").addEventListener("click", () => $("navSidebar").classList.toggle("open"));
+    $("btnToggleNavMobile").addEventListener("click", () => {
+      if (state.mode === "exam" && state.exam && !state.exam.submitted) {
+        $("examNavSidebar").classList.toggle("open");
+      } else {
+        $("navSidebar").classList.toggle("open");
+      }
+    });
     $("btnCloseNavMobile").addEventListener("click", () => $("navSidebar").classList.remove("open"));
+    $("btnCloseExamNavMobile").addEventListener("click", () => $("examNavSidebar").classList.remove("open"));
 
     // Exam events
     $("btnStartExam").addEventListener("click", startExam);
@@ -6625,25 +6747,36 @@ window.QUIZ_PART_4 = [
       });
     });
 
-    // Auth state listener (handles Magic Link / confirmation redirect cleanly)
+    // Auth state listener (handles Magic Link / confirmation redirect & sign-out cleanly)
     if (sb) {
-      sb.auth.onAuthStateChange((_event, session) => {
-        state.admin.user = session && session.user ? session.user : null;
+      sb.auth.onAuthStateChange((event, session) => {
+        const nextUser = session && session.user ? session.user : null;
+        if (!nextUser) {
+          clearAdminClientData();
+          if (state.mode === "admin") renderAdminView();
+          return;
+        }
+        state.admin.user = nextUser;
         $("adminDot").classList.toggle("hidden", !isCurrentUserAdmin());
-        if (isCurrentUserAdmin() && (window.location.hash.includes("access_token") || state.mode === "admin")) {
-          if (window.location.hash.includes("access_token")) {
+        if (isCurrentUserAdmin()) {
+          if (INITIAL_URL_HASH.includes("access_token") && event === "SIGNED_IN") {
             history.replaceState(null, "", window.location.pathname + window.location.search);
             switchMode("admin");
-          } else {
+          } else if (state.mode === "admin") {
             renderAdminView();
           }
         }
       });
     }
 
-    // Keyboard shortcuts in Practice Mode
+    // Keyboard shortcuts
     document.addEventListener("keydown", (e) => {
-      if (!$("nameGateModal").classList.contains("hidden")) return;
+      if (!$("nameGateModal").classList.contains("hidden")) {
+        if (e.key === "Escape" && (state.participantName.trim() || state.mode === "admin")) {
+          closeNameGate();
+        }
+        return;
+      }
       if (state.mode !== "practice") return;
       const tag = document.activeElement && document.activeElement.tagName;
       if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT") return;
@@ -6680,11 +6813,21 @@ window.QUIZ_PART_4 = [
     bindEvents();
     setAdminAuthTab("login");
     renderPractice();
+
+    if (INITIAL_URL_HASH.includes("error_description=")) {
+      const params = new URLSearchParams(INITIAL_URL_HASH.replace(/^#/, ""));
+      const desc = params.get("error_description");
+      history.replaceState(null, "", window.location.pathname + window.location.search);
+      switchMode("admin");
+      if (desc) showAdminMessage(`Lỗi xác thực email: ${desc}`, "error");
+    }
+
     await refreshAdminSession();
 
-    if (window.location.hash.includes("access_token") && isCurrentUserAdmin()) {
+    if (INITIAL_URL_HASH.includes("access_token") && isCurrentUserAdmin()) {
+      history.replaceState(null, "", window.location.pathname + window.location.search);
       switchMode("admin");
-    } else if (!state.participantName) {
+    } else if (state.mode !== "admin" && !state.participantName.trim()) {
       openNameGate(false);
     }
   }
