@@ -1123,6 +1123,55 @@ kbd {
 .review-item { padding: 20px 22px; }
 
 /* Admin View */
+.pin-gate-card {
+  text-align: center;
+}
+
+.pin-gate-card h2 {
+  margin: 10px 0 6px;
+  font-size: 1.3rem;
+}
+
+.pin-sub {
+  margin: 0 0 22px;
+  color: var(--text-muted);
+  font-size: 0.9rem;
+}
+
+.pin-form {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+}
+
+.pin-boxes {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+}
+
+.pin-digit {
+  width: 48px;
+  height: 54px;
+  text-align: center;
+  font-family: "JetBrains Mono", monospace;
+  font-size: 1.35rem;
+  font-weight: 800;
+  border-radius: 12px;
+  border: 1.5px solid var(--border);
+  background: var(--surface-alt);
+  color: var(--text);
+  outline: none;
+  transition: border-color 0.15s, box-shadow 0.15s;
+}
+
+.pin-digit:focus {
+  border-color: var(--primary);
+  box-shadow: 0 0 0 3px var(--primary-soft);
+  background: var(--surface);
+}
+
 .admin-auth-card {
   max-width: 520px;
   margin: 20px auto;
@@ -1412,7 +1461,7 @@ kbd {
       </form>
       <div class="modal-footer-link">
         <button id="btnGateOpenAdmin" type="button" class="link-btn">
-          Tôi là chủ trang web (Đăng nhập trang Theo dõi Admin)
+          Comin soon
         </button>
       </div>
     </div>
@@ -1447,9 +1496,9 @@ kbd {
           <button id="btnModeExam" class="mode-btn" role="tab" aria-selected="false">
             Thi thử
           </button>
-          <button id="btnModeAdmin" class="mode-btn mode-btn-admin" role="tab" aria-selected="false" title="Trang theo dõi kết quả người làm bài (dành cho chủ web)">
+          <button id="btnModeAdmin" class="mode-btn mode-btn-admin" role="tab" aria-selected="false" title="Comin soon">
             <span id="adminDot" class="admin-dot hidden"></span>
-            Theo dõi (Admin)
+            Comin soon
           </button>
         </div>
       </div>
@@ -1759,8 +1808,29 @@ kbd {
 
       <!-- Admin Tracking View -->
       <section id="adminView" class="admin-view hidden">
+        <!-- 6-Digit OTP Gate ("Comin soon") -->
+        <div id="adminPinCard" class="card admin-auth-card pin-gate-card">
+          <div class="modal-icon" aria-hidden="true">🔒</div>
+          <span class="badge badge-topic">Comin soon</span>
+          <h2>Tính năng đang phát triển</h2>
+          <p class="pin-sub">Nhập mã OTP 6 số để mở khóa truy cập.</p>
+
+          <form id="adminPinForm" class="pin-form" autocomplete="off">
+            <div class="pin-boxes" role="group" aria-label="Nhập mã OTP 6 số">
+              <input class="pin-digit" type="password" inputmode="numeric" maxlength="1" pattern="[0-9]" aria-label="Số thứ 1" />
+              <input class="pin-digit" type="password" inputmode="numeric" maxlength="1" pattern="[0-9]" aria-label="Số thứ 2" />
+              <input class="pin-digit" type="password" inputmode="numeric" maxlength="1" pattern="[0-9]" aria-label="Số thứ 3" />
+              <input class="pin-digit" type="password" inputmode="numeric" maxlength="1" pattern="[0-9]" aria-label="Số thứ 4" />
+              <input class="pin-digit" type="password" inputmode="numeric" maxlength="1" pattern="[0-9]" aria-label="Số thứ 5" />
+              <input class="pin-digit" type="password" inputmode="numeric" maxlength="1" pattern="[0-9]" aria-label="Số thứ 6" />
+            </div>
+            <p id="adminPinError" class="form-error hidden"></p>
+            <button type="submit" class="btn-primary btn-lg modal-submit">Xác nhận mã OTP</button>
+          </form>
+        </div>
+
         <!-- Admin Auth Gate -->
-        <div id="adminAuthCard" class="card admin-auth-card">
+        <div id="adminAuthCard" class="card admin-auth-card hidden">
           <div class="admin-auth-header">
             <span class="badge badge-topic">Khu vực quản trị riêng tư</span>
             <h2>Đăng nhập tài khoản Admin</h2>
@@ -4979,6 +5049,7 @@ window.QUIZ_PART_4 = [
   const SUPABASE_URL = "https://yxzhfileiuhtiwpowele.supabase.co";
   const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_fcMK1KEn3_4iYY2RQv3_kw_mQuH75xX";
   const ADMIN_EMAIL = "keynzenda@gmail.com";
+  const ADMIN_GATE_OTP = "999999";
   const PUBLIC_SITE_URL = "https://keynzenda.github.io/trac-nghiem-mien-dich-hoc/";
   const INITIAL_URL_HASH = window.location.hash || "";
 
@@ -5024,6 +5095,7 @@ window.QUIZ_PART_4 = [
     exam: null,
     admin: {
       user: null,
+      gateUnlocked: false,
       authMode: "login", // "login" | "signup" | "otp"
       pendingOtpType: "email",
       activeTab: "exams", // "exams" | "practice" | "topwrong"
@@ -6060,8 +6132,43 @@ window.QUIZ_PART_4 = [
     }
   }
 
+  function clearPinInputs(focusFirst = false) {
+    const boxes = document.querySelectorAll("#adminPinForm .pin-digit");
+    boxes.forEach((b) => {
+      b.value = "";
+    });
+    if (focusFirst && boxes[0]) {
+      setTimeout(() => boxes[0].focus(), 30);
+    }
+  }
+
+  function handleAdminPinVerify(e) {
+    if (e) e.preventDefault();
+    const boxes = Array.from(document.querySelectorAll("#adminPinForm .pin-digit"));
+    const code = boxes.map((b) => b.value.trim()).join("");
+    const errEl = $("adminPinError");
+
+    if (code.length < 6) {
+      errEl.textContent = "Vui lòng nhập đủ 6 chữ số OTP.";
+      errEl.classList.remove("hidden");
+      return;
+    }
+
+    if (code === ADMIN_GATE_OTP) {
+      errEl.classList.add("hidden");
+      clearPinInputs(false);
+      state.admin.gateUnlocked = true;
+      renderAdminView();
+    } else {
+      errEl.textContent = "Mã OTP không đúng. Vui lòng thử lại.";
+      errEl.classList.remove("hidden");
+      clearPinInputs(true);
+    }
+  }
+
   function clearAdminClientData() {
     state.admin.user = null;
+    state.admin.gateUnlocked = false;
     state.admin.examRows = [];
     state.admin.practiceRows = [];
     state.admin.expandedKeys = {};
@@ -6071,6 +6178,8 @@ window.QUIZ_PART_4 = [
     $("adminPasswordInput").value = "";
     $("adminOtpCodeInput").value = "";
     $("adminSearchInput").value = "";
+    $("adminPinError").classList.add("hidden");
+    clearPinInputs(false);
     $("adminDot").classList.add("hidden");
   }
 
@@ -6119,8 +6228,17 @@ window.QUIZ_PART_4 = [
 
   function renderAdminView() {
     const authed = isCurrentUserAdmin();
-    $("adminAuthCard").classList.toggle("hidden", authed);
+    const unlocked = authed || state.admin.gateUnlocked;
+
+    $("adminPinCard").classList.toggle("hidden", unlocked);
+    $("adminAuthCard").classList.toggle("hidden", !unlocked || authed);
     $("adminDashboard").classList.toggle("hidden", !authed);
+
+    if (!unlocked) {
+      $("adminPinError").classList.add("hidden");
+      clearPinInputs(true);
+      return;
+    }
 
     if (authed) {
       $("adminSignedInLabel").textContent = `Đang đăng nhập quyền chủ web: ${state.admin.user.email}`;
@@ -6723,6 +6841,49 @@ window.QUIZ_PART_4 = [
       });
     });
 
+    // 6-digit OTP gate events
+    const pinBoxes = Array.from(document.querySelectorAll("#adminPinForm .pin-digit"));
+    pinBoxes.forEach((box, idx) => {
+      box.addEventListener("input", () => {
+        const clean = box.value.replace(/\D/g, "");
+        box.value = clean.slice(-1);
+        $("adminPinError").classList.add("hidden");
+        if (box.value && idx < pinBoxes.length - 1) {
+          pinBoxes[idx + 1].focus();
+        } else if (box.value && idx === pinBoxes.length - 1) {
+          const allFilled = pinBoxes.every((b) => b.value.length === 1);
+          if (allFilled) handleAdminPinVerify();
+        }
+      });
+
+      box.addEventListener("keydown", (e) => {
+        if (e.key === "Backspace" && !box.value && idx > 0) {
+          pinBoxes[idx - 1].focus();
+        } else if (e.key === "ArrowLeft" && idx > 0) {
+          pinBoxes[idx - 1].focus();
+        } else if (e.key === "ArrowRight" && idx < pinBoxes.length - 1) {
+          pinBoxes[idx + 1].focus();
+        }
+      });
+
+      box.addEventListener("paste", (e) => {
+        const text = (e.clipboardData || window.clipboardData).getData("text") || "";
+        const digits = text.replace(/\D/g, "").slice(0, 6);
+        if (!digits) return;
+        e.preventDefault();
+        digits.split("").forEach((d, i) => {
+          if (pinBoxes[i]) pinBoxes[i].value = d;
+        });
+        if (digits.length === 6) {
+          handleAdminPinVerify();
+        } else if (pinBoxes[digits.length]) {
+          pinBoxes[digits.length].focus();
+        }
+      });
+    });
+
+    $("adminPinForm").addEventListener("submit", handleAdminPinVerify);
+
     // Admin Auth & Dashboard events
     $("tabAuthLogin").addEventListener("click", () => setAdminAuthTab("login"));
     $("tabAuthSignup").addEventListener("click", () => setAdminAuthTab("signup"));
@@ -6818,6 +6979,7 @@ window.QUIZ_PART_4 = [
       const params = new URLSearchParams(INITIAL_URL_HASH.replace(/^#/, ""));
       const desc = params.get("error_description");
       history.replaceState(null, "", window.location.pathname + window.location.search);
+      state.admin.gateUnlocked = true;
       switchMode("admin");
       if (desc) showAdminMessage(`Lỗi xác thực email: ${desc}`, "error");
     } else if (!INITIAL_URL_HASH.includes("access_token") && !state.participantName.trim()) {
